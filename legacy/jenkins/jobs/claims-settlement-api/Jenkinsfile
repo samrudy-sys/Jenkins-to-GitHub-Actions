@@ -1,0 +1,58 @@
+// Legacy Declarative Jenkinsfile - Claims Settlement API
+// Uses inconsistent Jenkins shared library + JFrog CLI v1 + ADO REST callback
+@Library('aviva-shared-pipeline-lib@v2') _
+
+pipeline {
+    agent { label 'linux-jdk17-maven' }
+
+    environment {
+        SERVICE_NAME = 'claims-settlement-api'
+        ADO_PIPELINE_ID = '412'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: 'main',
+                    credentialsId: 'ado-git-pat',
+                    url: 'https://dev.azure.com/aviva-uk-gi/GeneralInsurance/_git/claims-settlement-api'
+            }
+        }
+
+        stage('Shared Build & Checkmarx') {
+            steps {
+                avivaBuildAndScan(
+                    buildTool: 'maven',
+                    checkmarxProject: 'GI-Claims-Settlement',
+                    failOnHigh: true
+                )
+            }
+        }
+
+        stage('Publish via JFrog CLI') {
+            steps {
+                withCredentials([string(credentialsId: 'artifactory-claims-token', variable: 'ART_TOKEN')]) {
+                    sh """
+                        jfrog rt u --url https://artifactory.aviva.internal/artifactory \
+                          --apikey "${ART_TOKEN}" \
+                          "target/${SERVICE_NAME}-*.jar" \
+                          "gi-releases-local/com/aviva/gi/${SERVICE_NAME}/${BUILD_NUMBER}/"
+                    """
+                }
+            }
+        }
+
+        stage('Trigger ADO Claims Deploy') {
+            steps {
+                withCredentials([string(credentialsId: 'ado-pipeline-pat', variable: 'ADO_PAT')]) {
+                    sh """
+                        curl -fsS -u ":${ADO_PAT}" -X POST \
+                          -H "Content-Type: application/json" \
+                          -d '{"resources":{"repositories":{"self":{"refName":"refs/heads/main"}}},"templateParameters":{"buildNumber":"${BUILD_NUMBER}"}}' \
+                          "https://dev.azure.com/aviva-uk-gi/GeneralInsurance/_apis/pipelines/${ADO_PIPELINE_ID}/runs?api-version=7.1"
+                    """
+                }
+            }
+        }
+    }
+}

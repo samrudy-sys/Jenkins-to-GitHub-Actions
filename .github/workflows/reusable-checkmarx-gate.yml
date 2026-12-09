@@ -1,0 +1,45 @@
+name: Reusable Checkmarx Security Gate
+
+on:
+  workflow_call:
+    inputs:
+      project-name:
+        description: 'Checkmarx project name'
+        required: true
+        type: string
+      preset:
+        description: 'Approved Aviva scan preset'
+        required: false
+        default: 'Aviva-Default'
+        type: string
+      high-threshold:
+        description: 'Max High vulnerabilities permitted'
+        required: false
+        default: '0'
+        type: string
+    secrets:
+      CHECKMARX_API_KEY:
+        required: true
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  checkmarx-gate:
+    name: Checkmarx SAST Gate (${{ inputs.project-name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Run standardized Checkmarx scan
+        uses: ./.github/actions/checkmarx-scan
+        with:
+          project-name: ${{ inputs.project-name }}
+          preset: ${{ inputs.preset }}
+          high-threshold: ${{ inputs.high-threshold }}
+          timeout-seconds: '600'
+          max-retries: '2'
+          checkmarx-api-key: ${{ secrets.CHECKMARX_API_KEY }}

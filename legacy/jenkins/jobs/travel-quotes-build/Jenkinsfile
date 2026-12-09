@@ -1,0 +1,68 @@
+// Legacy Declarative Jenkinsfile - Travel Quotes Service
+// Third copy-paste of motor-quotes-build
+pipeline {
+    agent { label 'linux-jdk17-maven' }
+
+    environment {
+        SERVICE_NAME = 'travel-quotes-service'
+        ARTIFACTORY_URL = 'https://artifactory.aviva.internal/artifactory/gi-releases-local'
+        CHECKMARX_PROJECT = 'GI-Travel-Quotes'
+        ADO_ORG = 'https://dev.azure.com/aviva-uk-gi'
+        ADO_PROJECT = 'GeneralInsurance'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: 'main',
+                    credentialsId: 'ado-git-pat',
+                    url: 'https://dev.azure.com/aviva-uk-gi/GeneralInsurance/_git/travel-quotes-service'
+            }
+        }
+
+        stage('Maven Build') {
+            steps {
+                sh 'mvn -B clean verify -DskipITs'
+            }
+        }
+
+        stage('SAST Checkmarx') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'cx-travel-legacy', usernameVariable: 'CX_USER', passwordVariable: 'CX_PASS')]) {
+                    sh """
+                        /opt/checkmarx/runCxConsole.sh Scan \
+                          -ProjectName "${CHECKMARX_PROJECT}" \
+                          -CxServer https://checkmarx.aviva.internal \
+                          -CxUser "${CX_USER}" -CxPassword "${CX_PASS}" \
+                          -LocationType folder -LocationPath . \
+                          -Preset "Aviva-Web" -High 0
+                    """
+                }
+            }
+        }
+
+        stage('Push to Artifactory') {
+            steps {
+                withCredentials([string(credentialsId: 'artifactory-travel-token', variable: 'ART_TOKEN')]) {
+                    sh """
+                        curl -f -H "X-JFrog-Art-Api: ${ART_TOKEN}" \
+                          -T target/${SERVICE_NAME}-${BUILD_NUMBER}.jar \
+                          "${ARTIFACTORY_URL}/com/aviva/gi/${SERVICE_NAME}/${BUILD_NUMBER}/${SERVICE_NAME}-${BUILD_NUMBER}.jar"
+                    """
+                }
+            }
+        }
+
+        stage('Trigger ADO Release') {
+            steps {
+                withCredentials([string(credentialsId: 'ado-pipeline-pat', variable: 'AZURE_DEVOPS_EXT_PAT')]) {
+                    sh """
+                        az pipelines run --org ${ADO_ORG} --project ${ADO_PROJECT} \
+                          --name ado-motor-release \
+                          --variables buildNumber=${BUILD_NUMBER} artifactName=${SERVICE_NAME}-${BUILD_NUMBER}.jar
+                    """
+                }
+            }
+        }
+    }
+}

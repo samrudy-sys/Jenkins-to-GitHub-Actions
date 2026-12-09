@@ -1,0 +1,23 @@
+// DEAD / OBSOLETE: Still points at retired Bitbucket Server; disabled in Jenkins; last run 412 days ago.
+pipeline {
+    agent { label 'linux-node14' }
+    stages {
+        stage('Checkout Bitbucket') {
+            steps {
+                git branch: 'master',
+                    credentialsId: 'bitbucket-ssh-key',
+                    url: 'ssh://git@bitbucket.aviva.internal:7999/GI/broker-portal-legacy.git'
+            }
+        }
+        stage('Build') {
+            steps {
+                sh 'npm install && npm run build'
+            }
+        }
+        stage('Deploy Legacy IIS') {
+            steps {
+                sh 'scp -r dist/ deploy@uk-broker-iis-01.aviva.internal:/var/www/broker/'
+            }
+        }
+    }
+}

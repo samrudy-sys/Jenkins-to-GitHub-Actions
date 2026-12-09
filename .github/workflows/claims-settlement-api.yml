@@ -1,0 +1,20 @@
+name: Claims Settlement API
+
+# Replaces Jenkins claims-settlement-api (shared Groovy lib + jfrog v1 + ADO REST) + ADO ado-claims-deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  ci-cd:
+    uses: ./.github/workflows/reusable-java-service.yml
+    with:
+      service-name: claims-settlement-api
+      checkmarx-project: GI-Claims-Settlement
+      deploy-environment: uk-gi-claims-staging
+    secrets: inherit

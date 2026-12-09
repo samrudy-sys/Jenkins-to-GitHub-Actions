@@ -1,0 +1,74 @@
+{
+  "id": "jenkins:underwriting-rules-engine",
+  "name": "underwriting-rules-engine",
+  "system": "jenkins",
+  "format": "scripted-jenkinsfile",
+  "source_path": "legacy/jenkins/jobs/underwriting-rules-engine/Jenkinsfile",
+  "disposition": "RE-ARCHITECT",
+  "target_workflow": ".github/workflows/underwriting-end-to-end.yml",
+  "capability_signature": [
+    "scm:checkout",
+    "build:gradle",
+    "sast:checkmarx",
+    "artifact:publish",
+    "trigger:ado"
+  ],
+  "steps": [
+    {
+      "order": 1,
+      "capability": "scm:checkout",
+      "tool": "git-ado",
+      "details": "Checks out source from Azure DevOps Git"
+    },
+    {
+      "order": 2,
+      "capability": "build:gradle",
+      "tool": "gradle",
+      "details": "Builds and tests Java service with Gradle"
+    },
+    {
+      "order": 3,
+      "capability": "sast:checkmarx",
+      "tool": "jenkins-plugin-step",
+      "details": "Runs Checkmarx SAST (jenkins-plugin-step) for project GI-Underwriting-Rules",
+      "standardization_target": ".github/actions/checkmarx-scan"
+    },
+    {
+      "order": 4,
+      "capability": "artifact:publish",
+      "tool": "raw-curl",
+      "has_timeout": false,
+      "has_retry": false,
+      "details": "Publishes build artifact to Artifactory (raw-curl)",
+      "standardization_target": ".github/actions/artifactory-publish"
+    },
+    {
+      "order": 5,
+      "capability": "trigger:ado",
+      "tool": "az-cli",
+      "target": "ado-underwriting-uat-gate",
+      "details": "Triggers ADO pipeline 'ado-underwriting-uat-gate' via az pipelines run"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "high",
+      "category": "cross-system-ping-pong",
+      "summary": "Part of an active ADO <-> Jenkins cross-system chain; collapse into native GitHub Actions"
+    }
+  ],
+  "edges": [
+    {
+      "target": "external:checkmarx",
+      "kind": "sast (jenkins-plugin-step)"
+    },
+    {
+      "target": "external:artifactory",
+      "kind": "publish (raw-curl)"
+    },
+    {
+      "target": "ado:ado-underwriting-uat-gate",
+      "kind": "jenkins->ado"
+    }
+  ]
+}

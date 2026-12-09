@@ -1,0 +1,39 @@
+{
+  "id": "ado:ado-claims-deploy",
+  "name": "ado-claims-deploy",
+  "system": "ado",
+  "format": "ado-yaml",
+  "source_path": "legacy/ado/pipelines/ado-claims-deploy.yml",
+  "disposition": "MIGRATE",
+  "target_workflow": ".github/workflows/claims-bundle-release.yml",
+  "capability_signature": [
+    "artifact:fetch",
+    "deploy:environment"
+  ],
+  "steps": [
+    {
+      "order": 1,
+      "capability": "artifact:fetch",
+      "tool": "raw-curl",
+      "has_timeout": false,
+      "has_retry": false,
+      "has_cache": false,
+      "details": "Downloads artifact from Artifactory via raw curl without retry/cache",
+      "standardization_target": ".github/actions/artifactory-fetch"
+    },
+    {
+      "order": 2,
+      "capability": "deploy:environment",
+      "tool": "ado-deployment-job",
+      "target": "uk-gi-claims-staging",
+      "details": "Deploys to environment 'uk-gi-claims-staging'"
+    }
+  ],
+  "findings": [],
+  "edges": [
+    {
+      "target": "external:artifactory",
+      "kind": "fetch (raw-curl)"
+    }
+  ]
+}

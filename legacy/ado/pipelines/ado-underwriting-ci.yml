@@ -1,0 +1,29 @@
+# Legacy ADO Pipeline - Underwriting CI
+# PING-PONG HOP 1 OF 3:
+# Runs on Git push in ADO Repos, immediately delegates build + Checkmarx to Jenkins
+# (underwriting-rules-engine), which then calls BACK into ADO (ado-underwriting-uat-gate).
+trigger:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+stages:
+  - stage: DelegateToJenkins
+    displayName: 'Delegate Build & SAST to Jenkins (ADO -> Jenkins)'
+    jobs:
+      - job: TriggerJenkinsUnderwriting
+        steps:
+          - task: JenkinsQueueJob@2
+            displayName: 'Queue Jenkins underwriting-rules-engine'
+            inputs:
+              serverEndpoint: 'aviva-jenkins-prod'
+              jobName: 'underwriting-rules-engine'
+              isParameterizedJob: true
+              jobParameters: |
+                GIT_BRANCH=$(Build.SourceBranchName)
+                COMMIT_SHA=$(Build.SourceVersion)
+              captureConsole: true
+              capturePipeline: true

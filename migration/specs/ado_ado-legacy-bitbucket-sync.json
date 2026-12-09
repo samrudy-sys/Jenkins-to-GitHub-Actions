@@ -1,0 +1,28 @@
+{
+  "id": "ado:ado-legacy-bitbucket-sync",
+  "name": "ado-legacy-bitbucket-sync",
+  "system": "ado",
+  "format": "ado-yaml",
+  "source_path": "legacy/ado/pipelines/ado-legacy-bitbucket-sync.yml",
+  "disposition": "RETIRE",
+  "target_workflow": null,
+  "capability_signature": [
+    "scm:checkout"
+  ],
+  "steps": [
+    {
+      "order": 1,
+      "capability": "scm:checkout",
+      "tool": "git-bitbucket-legacy",
+      "details": "References retired Bitbucket Server (bitbucket.aviva.internal)"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "high",
+      "category": "obsolete-scm",
+      "summary": "Still references retired Bitbucket Server"
+    }
+  ],
+  "edges": []
+}

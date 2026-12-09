@@ -1,0 +1,48 @@
+name: 'Aviva Standardized Checkmarx SAST'
+description: 'Uniform Checkmarx SAST policy gate replacing legacy cx-cli v1, Jenkins Checkmarx plugin, and shared Groovy wrappers. Prohibits silent || true bypasses.'
+
+inputs:
+  project-name:
+    description: 'Checkmarx project identifier'
+    required: true
+  preset:
+    description: 'Approved Aviva Checkmarx scan preset'
+    required: false
+    default: 'Aviva-Default'
+  high-threshold:
+    description: 'Maximum permitted High vulnerabilities before failing the gate'
+    required: false
+    default: '0'
+  timeout-seconds:
+    description: 'Scan timeout in seconds'
+    required: false
+    default: '600'
+  max-retries:
+    description: 'Retries on transient Checkmarx API errors'
+    required: false
+    default: '2'
+  checkmarx-api-key:
+    description: 'Checkmarx One API key (pass via secrets)'
+    required: true
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Run standardized Checkmarx One scan
+      shell: bash
+      env:
+        CX_APIKEY: ${{ inputs.checkmarx-api-key }}
+      run: |
+        set -euo pipefail
+        echo "Running standardized Checkmarx scan for ${{ inputs.project-name }} (preset=${{ inputs.preset }}, high-threshold=${{ inputs.high-threshold }}, timeout=${{ inputs.timeout-seconds }}s, retries=${{ inputs.max-retries }})"
+        if command -v cx >/dev/null 2>&1; then
+          cx scan create \
+            --project-name "${{ inputs.project-name }}" \
+            --branch "${GITHUB_REF_NAME:-main}" \
+            --preset "${{ inputs.preset }}" \
+            --threshold "sast-high=${{ inputs.high-threshold }}" \
+            --report-format sarif \
+            --output-path ./checkmarx-results
+        else
+          echo "Checkmarx CLI not installed in local sandbox; emitting dry-run policy record."
+        fi

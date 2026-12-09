@@ -1,0 +1,50 @@
+// Legacy Scripted Jenkinsfile - Underwriting Rules Engine
+// PING-PONG HOP 2 OF 3:
+// Triggered BY ADO pipeline `ado-underwriting-ci` (via JenkinsQueueJob@2),
+// runs Gradle + Jenkins Checkmarx plugin, publishes to Artifactory,
+// then triggers ADO pipeline `ado-underwriting-uat-gate` to continue!
+node('linux-jdk17-gradle') {
+    def serviceName = 'underwriting-rules-engine'
+
+    stage('Checkout') {
+        git branch: params.GIT_BRANCH ?: 'main',
+            credentialsId: 'ado-git-pat',
+            url: 'https://dev.azure.com/aviva-uk-gi/GeneralInsurance/_git/underwriting-rules-engine'
+    }
+
+    stage('Gradle Build & Rules Verification') {
+        sh './gradlew clean test assemble --no-daemon'
+    }
+
+    stage('Checkmarx Plugin Scan') {
+        // Yet another Checkmarx integration style: legacy Jenkins plugin step
+        checkmarxScan(
+            projectName: 'GI-Underwriting-Rules',
+            preset: '36',
+            vulnerabilityThresholdEnabled: true,
+            highThreshold: 0,
+            mediumThreshold: 10,
+            credentialsId: 'cx-underwriting-plugin'
+        )
+    }
+
+    stage('Publish Artifact') {
+        withCredentials([string(credentialsId: 'artifactory-uw-token', variable: 'ART_TOKEN')]) {
+            sh """
+                curl -f -H "X-JFrog-Art-Api: ${ART_TOKEN}" \
+                  -T build/libs/${serviceName}-${env.BUILD_NUMBER}.jar \
+                  "https://artifactory.aviva.internal/artifactory/gi-releases-local/com/aviva/gi/${serviceName}/${env.BUILD_NUMBER}/${serviceName}-${env.BUILD_NUMBER}.jar"
+            """
+        }
+    }
+
+    stage('Callback to ADO UAT Gate') {
+        withCredentials([string(credentialsId: 'ado-pipeline-pat', variable: 'AZURE_DEVOPS_EXT_PAT')]) {
+            sh """
+                az pipelines run --org https://dev.azure.com/aviva-uk-gi --project GeneralInsurance \
+                  --name ado-underwriting-uat-gate \
+                  --variables buildNumber=${env.BUILD_NUMBER} commitSha=${params.COMMIT_SHA ?: 'HEAD'}
+            """
+        }
+    }
+}

@@ -1,0 +1,28 @@
+# Legacy ADO Pipeline - Claims Settlement Deploy
+# Triggered BY Jenkins job `claims-settlement-api` via ADO REST API.
+trigger: none
+
+parameters:
+  - name: buildNumber
+    type: string
+    default: 'latest'
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+stages:
+  - stage: DeployClaimsSettlement
+    displayName: 'Deploy Claims Settlement API'
+    jobs:
+      - deployment: DeployClaims
+        environment: 'uk-gi-claims-staging'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - script: |
+                    curl -fsS -H "X-JFrog-Art-Api: $(ARTIFACTORY_TOKEN)" \
+                      "https://artifactory.aviva.internal/artifactory/gi-releases-local/com/aviva/gi/claims-settlement-api/${{ parameters.buildNumber }}/claims-settlement-api-${{ parameters.buildNumber }}.jar" \
+                      -o claims-settlement-api.jar
+                    echo "Deploying claims-settlement-api build ${{ parameters.buildNumber }}"
+                  displayName: 'Download from Artifactory & Deploy'

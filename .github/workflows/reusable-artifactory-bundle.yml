@@ -1,0 +1,68 @@
+name: Reusable Artifactory Bundle Assembler
+
+on:
+  workflow_call:
+    inputs:
+      bundle-name:
+        description: 'Output release bundle name'
+        required: true
+        type: string
+      manifest-file:
+        description: 'Manifest listing artifacts to fetch from Artifactory'
+        required: true
+        type: string
+      artifactory-url:
+        description: 'Source Artifactory base URL'
+        required: false
+        default: 'https://artifactory.aviva.internal/artifactory/gi-claims-bundles'
+        type: string
+      timeout-seconds:
+        description: 'Per-artifact HTTP timeout'
+        required: false
+        default: '15'
+        type: string
+      max-retries:
+        description: 'Per-artifact max retries (never rolls back prior items)'
+        required: false
+        default: '4'
+        type: string
+    secrets:
+      ARTIFACTORY_TOKEN:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  assemble-bundle:
+    name: Assemble ${{ inputs.bundle-name }} (Hardened Artifactory Fetch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout manifest
+        uses: actions/checkout@v4
+
+      - name: Fetch bundle artifacts with retries, timeouts, and caching
+        uses: ./.github/actions/artifactory-fetch
+        with:
+          artifactory-url: ${{ inputs.artifactory-url }}
+          manifest-file: ${{ inputs.manifest-file }}
+          output-dir: staging
+          timeout-seconds: ${{ inputs.timeout-seconds }}
+          max-retries: ${{ inputs.max-retries }}
+          concurrency: '4'
+          cache-key-prefix: 'aviva-bundle-${{ inputs.bundle-name }}'
+          artifactory-token: ${{ secrets.ARTIFACTORY_TOKEN }}
+
+      - name: Package release bundle
+        run: tar -czf "${{ inputs.bundle-name }}-${{ github.run_number }}.tar.gz" staging/
+
+      - name: Publish assembled bundle to Artifactory
+        uses: ./.github/actions/artifactory-publish
+        with:
+          artifactory-url: ${{ inputs.artifactory-url }}
+          source-file: '${{ inputs.bundle-name }}-${{ github.run_number }}.tar.gz'
+          target-path: 'bundles/${{ inputs.bundle-name }}-${{ github.run_number }}.tar.gz'
+          timeout-seconds: '60'
+          max-retries: '3'
+          artifactory-token: ${{ secrets.ARTIFACTORY_TOKEN }}

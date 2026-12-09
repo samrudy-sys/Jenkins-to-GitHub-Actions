@@ -1,0 +1,11 @@
+// DEAD / ORPHANED POC: 1 run total in 2024; targets decommissioned UAT box
+node('linux-jdk11') {
+    stage('Checkout') {
+        git branch: 'hotfix/poc-2024',
+            credentialsId: 'ado-git-pat',
+            url: 'https://dev.azure.com/aviva-uk-gi/GeneralInsurance/_git/claims-settlement-api'
+    }
+    stage('Quick Deploy') {
+        sh 'mvn package -DskipTests && scp target/*.jar uat@claims-uat-old.aviva.internal:/opt/app/'
+    }
+}

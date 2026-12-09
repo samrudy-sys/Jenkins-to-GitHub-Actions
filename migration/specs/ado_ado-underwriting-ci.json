@@ -1,0 +1,34 @@
+{
+  "id": "ado:ado-underwriting-ci",
+  "name": "ado-underwriting-ci",
+  "system": "ado",
+  "format": "ado-yaml",
+  "source_path": "legacy/ado/pipelines/ado-underwriting-ci.yml",
+  "disposition": "RE-ARCHITECT",
+  "target_workflow": ".github/workflows/underwriting-end-to-end.yml",
+  "capability_signature": [
+    "trigger:jenkins"
+  ],
+  "steps": [
+    {
+      "order": 1,
+      "capability": "trigger:jenkins",
+      "tool": "JenkinsQueueJob@2",
+      "target": "underwriting-rules-engine",
+      "details": "Delegates execution to Jenkins job 'underwriting-rules-engine'"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "high",
+      "category": "cross-system-ping-pong",
+      "summary": "Part of an active ADO <-> Jenkins cross-system chain; collapse into native GitHub Actions"
+    }
+  ],
+  "edges": [
+    {
+      "target": "jenkins:underwriting-rules-engine",
+      "kind": "ado->jenkins"
+    }
+  ]
+}

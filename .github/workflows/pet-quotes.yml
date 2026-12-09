@@ -1,0 +1,20 @@
+name: Pet Quotes Service
+
+# Replaces copy-pasted Jenkins pet-quotes-build (and removes silent Checkmarx || true bypass)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  ci-cd:
+    uses: ./.github/workflows/reusable-java-service.yml
+    with:
+      service-name: pet-quotes-service
+      checkmarx-project: GI-Pet-Quotes
+      deploy-environment: uk-gi-staging
+    secrets: inherit

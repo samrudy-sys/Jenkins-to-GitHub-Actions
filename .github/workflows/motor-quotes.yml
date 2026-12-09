@@ -1,0 +1,20 @@
+name: Motor Quotes Service
+
+# Replaces Jenkins motor-quotes-build + ADO ado-motor-release ping-pong
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  ci-cd:
+    uses: ./.github/workflows/reusable-java-service.yml
+    with:
+      service-name: motor-quotes-service
+      checkmarx-project: GI-Motor-Quotes
+      deploy-environment: uk-gi-staging
+    secrets: inherit

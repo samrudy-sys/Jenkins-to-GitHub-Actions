@@ -1,0 +1,30 @@
+# Legacy ADO Pipeline - Underwriting UAT Gate
+# PING-PONG HOP 3 OF 3:
+# Triggered BY Jenkins job `underwriting-rules-engine` after build & Checkmarx finish.
+trigger: none
+
+parameters:
+  - name: buildNumber
+    type: string
+  - name: commitSha
+    type: string
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+stages:
+  - stage: UATApprovalAndDeploy
+    displayName: 'UAT Approval Gate & Deploy'
+    jobs:
+      - deployment: DeployUnderwritingUAT
+        environment: 'uk-gi-underwriting-uat'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - script: |
+                    curl -fsS -H "X-JFrog-Art-Api: $(ARTIFACTORY_TOKEN)" \
+                      "https://artifactory.aviva.internal/artifactory/gi-releases-local/com/aviva/gi/underwriting-rules-engine/${{ parameters.buildNumber }}/underwriting-rules-engine-${{ parameters.buildNumber }}.jar" \
+                      -o underwriting.jar
+                    echo "Deploying underwriting-rules-engine build ${{ parameters.buildNumber }} (${{ parameters.commitSha }}) to UAT"
+                  displayName: 'Fetch Artifact & Deploy to UAT'

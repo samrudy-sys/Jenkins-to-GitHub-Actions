@@ -1,0 +1,20 @@
+<?xml version='1.1' encoding='UTF-8'?>
+<project>
+  <description>OBSOLETE 2023 actuarial CSV export pointing to retired Bitbucket mirror. Last run 590 days ago.</description>
+  <disabled>true</disabled>
+  <scm class="hudson.plugins.git.GitSCM">
+    <userRemoteConfigs>
+      <hudson.plugins.git.UserRemoteConfig>
+        <url>ssh://git@bitbucket.aviva.internal:7999/ACT/actuarial-csv-export.git</url>
+        <credentialsId>bitbucket-ssh-key</credentialsId>
+      </hudson.plugins.git.UserRemoteConfig>
+    </userRemoteConfigs>
+  </scm>
+  <builders>
+    <hudson.tasks.Shell>
+      <command>#!/bin/bash
+python2 export_csv.py --year 2023 --out /mnt/actuarial-share/
+</command>
+    </hudson.tasks.Shell>
+  </builders>
+</project>

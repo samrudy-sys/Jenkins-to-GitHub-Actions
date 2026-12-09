@@ -1,0 +1,49 @@
+// Legacy Scripted Jenkinsfile - Claims Bundle Packager
+// ANTI-PATTERN (Lee's Artifactory incident):
+// Fetches 50 versioned rating/policy artifacts sequentially from Artifactory with
+// NO timeout, NO per-item retry, and NO cache. If artifact #49 fails transiently,
+// the catch block wipes the staging directory and restarts from artifact #1,
+// multiplying Artifactory load on every retry.
+node('linux-packager') {
+    def artifactoryBase = 'https://artifactory.aviva.internal/artifactory/gi-claims-bundles'
+    def manifestCount = 50
+    def maxFullAttempts = 3
+
+    stage('Checkout Manifest') {
+        git branch: 'main',
+            credentialsId: 'ado-git-pat',
+            url: 'https://dev.azure.com/aviva-uk-gi/GeneralInsurance/_git/claims-bundle-manifest'
+    }
+
+    stage('Fetch 50 Artifacts from Artifactory') {
+        withCredentials([string(credentialsId: 'artifactory-claims-token', variable: 'ART_TOKEN')]) {
+            def succeeded = false
+            for (int attempt = 1; attempt <= maxFullAttempts; attempt++) {
+                try {
+                    sh 'rm -rf staging && mkdir -p staging'
+                    for (int i = 1; i <= manifestCount; i++) {
+                        def padded = String.format('%02d', i)
+                        def artifact = "claims-module-${padded}-2.4.0.tar.gz"
+                        // Raw curl with no --max-time, no --retry, no local cache
+                        sh "curl -fsS -H 'X-JFrog-Art-Api: ${ART_TOKEN}' '${artifactoryBase}/${artifact}' -o 'staging/${artifact}'"
+                    }
+                    succeeded = true
+                    break
+                } catch (err) {
+                    echo "Attempt ${attempt} failed (${err}); rolling back entire staging dir and restarting from #1..."
+                    sh 'rm -rf staging'
+                    if (attempt == maxFullAttempts) {
+                        error("Failed to assemble 50-artifact bundle after ${maxFullAttempts} full rollbacks")
+                    }
+                }
+            }
+        }
+    }
+
+    stage('Package & Publish Bundle') {
+        sh "tar -czf claims-release-bundle-${env.BUILD_NUMBER}.tar.gz staging/"
+        withCredentials([string(credentialsId: 'artifactory-claims-token', variable: 'ART_TOKEN')]) {
+            sh "curl -f -H 'X-JFrog-Art-Api: ${ART_TOKEN}' -T claims-release-bundle-${env.BUILD_NUMBER}.tar.gz '${artifactoryBase}/bundles/claims-release-bundle-${env.BUILD_NUMBER}.tar.gz'"
+        }
+    }
+}

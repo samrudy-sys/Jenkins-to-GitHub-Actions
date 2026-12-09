@@ -1,0 +1,47 @@
+{
+  "id": "jenkins:broker-portal-legacy-bb",
+  "name": "broker-portal-legacy-bb",
+  "system": "jenkins",
+  "format": "declarative-jenkinsfile",
+  "source_path": "legacy/jenkins/jobs/broker-portal-legacy-bb/Jenkinsfile",
+  "disposition": "RETIRE",
+  "target_workflow": null,
+  "capability_signature": [
+    "scm:checkout",
+    "build:npm",
+    "deploy:ssh"
+  ],
+  "steps": [
+    {
+      "order": 1,
+      "capability": "scm:checkout",
+      "tool": "git-bitbucket-legacy",
+      "details": "References retired Bitbucket Server (bitbucket.aviva.internal)"
+    },
+    {
+      "order": 2,
+      "capability": "build:npm",
+      "tool": "npm",
+      "details": "Installs and builds Node.js app"
+    },
+    {
+      "order": 3,
+      "capability": "deploy:ssh",
+      "tool": "scp",
+      "details": "Copies build output via raw scp to legacy host"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "high",
+      "category": "obsolete-scm",
+      "summary": "Still references retired Bitbucket Server"
+    },
+    {
+      "severity": "medium",
+      "category": "legacy-ssh-deploy",
+      "summary": "Deploys via raw scp to hardcoded legacy server"
+    }
+  ],
+  "edges": []
+}

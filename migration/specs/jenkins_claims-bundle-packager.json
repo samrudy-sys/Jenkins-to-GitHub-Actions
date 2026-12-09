@@ -1,0 +1,64 @@
+{
+  "id": "jenkins:claims-bundle-packager",
+  "name": "claims-bundle-packager",
+  "system": "jenkins",
+  "format": "scripted-jenkinsfile",
+  "source_path": "legacy/jenkins/jobs/claims-bundle-packager/Jenkinsfile",
+  "disposition": "RE-ARCHITECT",
+  "target_workflow": ".github/workflows/claims-bundle-release.yml",
+  "capability_signature": [
+    "scm:checkout",
+    "artifact:fetch_batch",
+    "artifact:publish"
+  ],
+  "steps": [
+    {
+      "order": 1,
+      "capability": "scm:checkout",
+      "tool": "git-ado",
+      "details": "Checks out source from Azure DevOps Git"
+    },
+    {
+      "order": 2,
+      "capability": "artifact:fetch_batch",
+      "tool": "raw-curl-loop-rollback",
+      "item_count": 50,
+      "has_timeout": false,
+      "has_retry": false,
+      "has_cache": false,
+      "details": "Sequentially downloads 50 artifacts from Artifactory (raw-curl-loop-rollback)",
+      "standardization_target": ".github/actions/artifactory-fetch"
+    },
+    {
+      "order": 3,
+      "capability": "artifact:publish",
+      "tool": "raw-curl",
+      "has_timeout": false,
+      "has_retry": false,
+      "details": "Publishes build artifact to Artifactory (raw-curl)",
+      "standardization_target": ".github/actions/artifactory-publish"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "critical",
+      "category": "artifactory-rollback-amplification",
+      "summary": "Fetches 50 artifacts with no timeout/retry/cache; failure on item #49 rolls back entire staging dir and restarts from #1"
+    },
+    {
+      "severity": "high",
+      "category": "cross-system-ping-pong",
+      "summary": "Part of an active ADO <-> Jenkins cross-system chain; collapse into native GitHub Actions"
+    }
+  ],
+  "edges": [
+    {
+      "target": "external:artifactory",
+      "kind": "batch-fetch x50 (raw-curl-loop-rollback)"
+    },
+    {
+      "target": "external:artifactory",
+      "kind": "publish (raw-curl)"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "id": "ado:ado-motor-release",
+  "name": "ado-motor-release",
+  "system": "ado",
+  "format": "ado-yaml",
+  "source_path": "legacy/ado/pipelines/ado-motor-release.yml",
+  "disposition": "RE-ARCHITECT",
+  "target_workflow": ".github/workflows/reusable-java-service.yml",
+  "capability_signature": [
+    "artifact:fetch",
+    "trigger:jenkins",
+    "deploy:environment"
+  ],
+  "steps": [
+    {
+      "order": 1,
+      "capability": "artifact:fetch",
+      "tool": "raw-curl",
+      "has_timeout": false,
+      "has_retry": false,
+      "has_cache": false,
+      "details": "Downloads artifact from Artifactory via raw curl without retry/cache",
+      "standardization_target": ".github/actions/artifactory-fetch"
+    },
+    {
+      "order": 2,
+      "capability": "trigger:jenkins",
+      "tool": "JenkinsQueueJob@2",
+      "target": "claims-bundle-packager",
+      "details": "Delegates execution to Jenkins job 'claims-bundle-packager'"
+    },
+    {
+      "order": 3,
+      "capability": "deploy:environment",
+      "tool": "ado-deployment-job",
+      "target": "uk-gi-staging",
+      "details": "Deploys to environment 'uk-gi-staging'"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "high",
+      "category": "cross-system-ping-pong",
+      "summary": "Part of an active ADO <-> Jenkins cross-system chain; collapse into native GitHub Actions"
+    }
+  ],
+  "edges": [
+    {
+      "target": "external:artifactory",
+      "kind": "fetch (raw-curl)"
+    },
+    {
+      "target": "jenkins:claims-bundle-packager",
+      "kind": "ado->jenkins"
+    }
+  ]
+}

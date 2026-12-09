@@ -1,0 +1,23 @@
+name: Underwriting Rules Engine (End-to-End)
+
+# Replaces 3-hop legacy ping-pong chain:
+#   ADO ado-underwriting-ci -> Jenkins underwriting-rules-engine -> ADO ado-underwriting-uat-gate
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  build-and-deploy-uat:
+    uses: ./.github/workflows/reusable-java-service.yml
+    with:
+      service-name: underwriting-rules-engine
+      build-tool: gradle
+      java-version: '17'
+      checkmarx-project: GI-Underwriting-Rules
+      deploy-environment: uk-gi-underwriting-uat
+    secrets: inherit

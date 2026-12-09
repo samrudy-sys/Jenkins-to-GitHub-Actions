@@ -1,0 +1,45 @@
+name: 'Aviva Hardened Artifactory Publish'
+description: 'Standardized checksum-verified artifact upload to Artifactory with bounded retries and timeouts (replaces bespoke curl and jfrog-cli-v1 calls).'
+
+inputs:
+  artifactory-url:
+    description: 'Target Artifactory base repository URL'
+    required: true
+  source-file:
+    description: 'Local artifact file path to publish'
+    required: true
+  target-path:
+    description: 'Relative target path in Artifactory repository'
+    required: true
+  timeout-seconds:
+    description: 'Per-attempt upload timeout in seconds'
+    required: false
+    default: '30'
+  max-retries:
+    description: 'Maximum upload retry attempts'
+    required: false
+    default: '3'
+  artifactory-token:
+    description: 'Artifactory API token (pass via secrets)'
+    required: true
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Publish artifact with SHA-256 verification and retry
+      shell: bash
+      env:
+        ARTIFACTORY_TOKEN: ${{ inputs.artifactory-token }}
+      run: |
+        set -euo pipefail
+        SHA256="$(sha256sum "${{ inputs.source-file }}" | awk '{print $1}')"
+        URL="${{ inputs.artifactory-url }}/${{ inputs.target-path }}"
+        curl --fail --silent --show-error \
+          --max-time "${{ inputs.timeout-seconds }}" \
+          --retry "${{ inputs.max-retries }}" \
+          --retry-delay 2 \
+          --retry-all-errors \
+          -H "X-JFrog-Art-Api: ${ARTIFACTORY_TOKEN}" \
+          -H "X-Checksum-Sha256: ${SHA256}" \
+          -T "${{ inputs.source-file }}" \
+          "${URL}"

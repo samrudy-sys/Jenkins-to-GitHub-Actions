@@ -1,0 +1,46 @@
+{
+  "scenario": {
+    "artifact_count": 50,
+    "injected_fault_artifact": "claims-module-49-2.4.0.tar.gz",
+    "transient_503_count": 2,
+    "description": "Simulates Lee's Artifactory incident: 50-artifact fetch where #49 returns HTTP 503 twice before recovering."
+  },
+  "legacy_jenkins_rollback": {
+    "succeeded": true,
+    "total_http_requests": 148,
+    "failed_requests": 2,
+    "rollbacks": 2,
+    "wasted_downloads": 96,
+    "bytes_served": 560640,
+    "elapsed_sec": 0.0845
+  },
+  "target_gha_cold_run": {
+    "succeeded": true,
+    "total_http_requests": 52,
+    "failed_requests": 2,
+    "rollbacks": 0,
+    "wasted_downloads": 0,
+    "cache_hits": 0,
+    "retried_items": [
+      "claims-module-49-2.4.0.tar.gz"
+    ],
+    "bytes_served": 192000,
+    "elapsed_sec": 0.076
+  },
+  "target_gha_warm_cache": {
+    "succeeded": true,
+    "total_http_requests": 0,
+    "failed_requests": 0,
+    "rollbacks": 0,
+    "wasted_downloads": 0,
+    "cache_hits": 50,
+    "bytes_served": 0,
+    "elapsed_sec": 0.012
+  },
+  "improvement": {
+    "cold_request_reduction_pct": 64.9,
+    "warm_request_reduction_pct": 100.0,
+    "rollbacks_eliminated": 2,
+    "wasted_downloads_eliminated": 96
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "id": "jenkins:claims-settlement-api",
+  "name": "claims-settlement-api",
+  "system": "jenkins",
+  "format": "declarative-jenkinsfile",
+  "source_path": "legacy/jenkins/jobs/claims-settlement-api/Jenkinsfile",
+  "disposition": "CONSOLIDATE",
+  "target_workflow": ".github/workflows/claims-settlement-api.yml",
+  "capability_signature": [
+    "scm:checkout",
+    "build:maven",
+    "sast:checkmarx",
+    "artifact:publish",
+    "trigger:ado"
+  ],
+  "steps": [
+    {
+      "order": 1,
+      "capability": "scm:checkout",
+      "tool": "git-ado",
+      "details": "Checks out source from Azure DevOps Git"
+    },
+    {
+      "order": 2,
+      "capability": "build:maven",
+      "tool": "maven",
+      "details": "Builds and tests Java service with Maven"
+    },
+    {
+      "order": 3,
+      "capability": "sast:checkmarx",
+      "tool": "shared-groovy-lib",
+      "details": "Runs Checkmarx SAST (shared-groovy-lib) for project GI-Claims-Settlement",
+      "standardization_target": ".github/actions/checkmarx-scan"
+    },
+    {
+      "order": 4,
+      "capability": "artifact:publish",
+      "tool": "jfrog-cli-v1",
+      "has_timeout": false,
+      "has_retry": false,
+      "details": "Publishes build artifact to Artifactory (jfrog-cli-v1)",
+      "standardization_target": ".github/actions/artifactory-publish"
+    },
+    {
+      "order": 5,
+      "capability": "trigger:ado",
+      "tool": "ado-rest-api",
+      "target": "ado-claims-deploy",
+      "details": "Triggers ADO pipeline 'ado-claims-deploy' via REST API"
+    }
+  ],
+  "findings": [],
+  "edges": [
+    {
+      "target": "external:checkmarx",
+      "kind": "sast (shared-groovy-lib)"
+    },
+    {
+      "target": "external:artifactory",
+      "kind": "publish (jfrog-cli-v1)"
+    },
+    {
+      "target": "ado:ado-claims-deploy",
+      "kind": "jenkins->ado (REST)"
+    }
+  ]
+}

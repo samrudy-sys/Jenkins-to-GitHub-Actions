@@ -1,0 +1,21 @@
+name: Travel Quotes Service
+
+# Replaces copy-pasted Jenkins travel-quotes-build + ADO ado-motor-release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  ci-cd:
+    uses: ./.github/workflows/reusable-java-service.yml
+    with:
+      service-name: travel-quotes-service
+      checkmarx-project: GI-Travel-Quotes
+      checkmarx-preset: Aviva-Web
+      deploy-environment: uk-gi-staging
+    secrets: inherit

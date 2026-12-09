@@ -1,0 +1,64 @@
+{
+  "id": "jenkins:policy-docs-batch",
+  "name": "policy-docs-batch",
+  "system": "jenkins",
+  "format": "freestyle-xml",
+  "source_path": "legacy/jenkins/jobs/policy-docs-batch/config.xml",
+  "disposition": "MIGRATE",
+  "target_workflow": ".github/workflows/claims-bundle-release.yml",
+  "capability_signature": [
+    "scm:checkout",
+    "build:python3",
+    "artifact:fetch_batch",
+    "trigger:jenkins"
+  ],
+  "steps": [
+    {
+      "order": 1,
+      "capability": "scm:checkout",
+      "tool": "git-ado",
+      "details": "Checks out source from Azure DevOps Git"
+    },
+    {
+      "order": 2,
+      "capability": "build:python3",
+      "tool": "python3",
+      "details": "Executes python3 batch script"
+    },
+    {
+      "order": 3,
+      "capability": "artifact:fetch_batch",
+      "tool": "wget-loop",
+      "item_count": 12,
+      "has_timeout": false,
+      "has_retry": false,
+      "has_cache": false,
+      "details": "Sequentially downloads 12 artifacts from Artifactory (wget-loop)",
+      "standardization_target": ".github/actions/artifactory-fetch"
+    },
+    {
+      "order": 4,
+      "capability": "trigger:jenkins",
+      "tool": "jenkins-build-trigger",
+      "target": "claims-bundle-packager",
+      "details": "Triggers downstream Jenkins job 'claims-bundle-packager'"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "medium",
+      "category": "unresilient-artifactory",
+      "summary": "Downloads 12 artifacts via raw wget loop without retries, timeouts, or caching"
+    }
+  ],
+  "edges": [
+    {
+      "target": "external:artifactory",
+      "kind": "batch-fetch x12 (wget-loop)"
+    },
+    {
+      "target": "jenkins:claims-bundle-packager",
+      "kind": "jenkins->jenkins"
+    }
+  ]
+}

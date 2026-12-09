@@ -1,0 +1,42 @@
+<?xml version='1.1' encoding='UTF-8'?>
+<project>
+  <description>Legacy Freestyle job: downloads 12 policy document templates from Artifactory via wget, builds PDFs, and triggers claims-bundle-packager.</description>
+  <disabled>false</disabled>
+  <scm class="hudson.plugins.git.GitSCM">
+    <userRemoteConfigs>
+      <hudson.plugins.git.UserRemoteConfig>
+        <url>https://dev.azure.com/aviva-uk-gi/GeneralInsurance/_git/policy-docs-batch</url>
+        <credentialsId>ado-git-pat</credentialsId>
+      </hudson.plugins.git.UserRemoteConfig>
+    </userRemoteConfigs>
+    <branches>
+      <hudson.plugins.git.BranchSpec>
+        <name>*/main</name>
+      </hudson.plugins.git.BranchSpec>
+    </branches>
+  </scm>
+  <triggers>
+    <hudson.triggers.TimerTrigger>
+      <spec>H 2 * * 1-5</spec>
+    </hudson.triggers.TimerTrigger>
+  </triggers>
+  <builders>
+    <hudson.tasks.Shell>
+      <command>#!/bin/bash
+set -e
+mkdir -p templates
+for i in $(seq -w 1 12); do
+  wget -q --header="X-JFrog-Art-Api: $ART_TOKEN" \
+    "https://artifactory.aviva.internal/artifactory/gi-templates/policy-tpl-${i}.docx" \
+    -O "templates/policy-tpl-${i}.docx"
+done
+python3 scripts/render_policy_docs.py --input templates/ --output dist/
+</command>
+    </hudson.tasks.Shell>
+  </builders>
+  <publishers>
+    <hudson.tasks.BuildTrigger>
+      <childProjects>claims-bundle-packager</childProjects>
+    </hudson.tasks.BuildTrigger>
+  </publishers>
+</project>

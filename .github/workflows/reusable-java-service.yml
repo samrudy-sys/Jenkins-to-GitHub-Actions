@@ -1,0 +1,96 @@
+name: Reusable Java Service CI/CD
+
+on:
+  workflow_call:
+    inputs:
+      service-name:
+        description: 'Service / artifact name'
+        required: true
+        type: string
+      build-tool:
+        description: 'Build tool (maven or gradle)'
+        required: false
+        default: 'maven'
+        type: string
+      java-version:
+        description: 'JDK version'
+        required: false
+        default: '17'
+        type: string
+      checkmarx-project:
+        description: 'Checkmarx project name'
+        required: true
+        type: string
+      checkmarx-preset:
+        description: 'Approved Checkmarx preset'
+        required: false
+        default: 'Aviva-Default'
+        type: string
+      deploy-environment:
+        description: 'Target GitHub Environment for deployment'
+        required: false
+        default: 'uk-gi-staging'
+        type: string
+    secrets:
+      ARTIFACTORY_TOKEN:
+        required: true
+      CHECKMARX_API_KEY:
+        required: true
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  build-scan-publish:
+    name: Build, Checkmarx & Publish (${{ inputs.service-name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK ${{ inputs.java-version }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: ${{ inputs.java-version }}
+          cache: ${{ inputs.build-tool }}
+
+      - name: Build and run unit tests
+        run: |
+          if [ "${{ inputs.build-tool }}" = "gradle" ]; then
+            ./gradlew clean test assemble --no-daemon
+          else
+            mvn -B clean verify -DskipITs
+          fi
+
+      - name: Standardized Checkmarx SAST Gate
+        uses: ./.github/actions/checkmarx-scan
+        with:
+          project-name: ${{ inputs.checkmarx-project }}
+          preset: ${{ inputs.checkmarx-preset }}
+          high-threshold: '0'
+          timeout-seconds: '600'
+          max-retries: '2'
+          checkmarx-api-key: ${{ secrets.CHECKMARX_API_KEY }}
+
+      - name: Publish artifact via hardened Artifactory action
+        uses: ./.github/actions/artifactory-publish
+        with:
+          artifactory-url: 'https://artifactory.aviva.internal/artifactory/gi-releases-local'
+          source-file: 'target/${{ inputs.service-name }}-${{ github.run_number }}.jar'
+          target-path: 'com/aviva/gi/${{ inputs.service-name }}/${{ github.run_number }}/${{ inputs.service-name }}-${{ github.run_number }}.jar'
+          timeout-seconds: '30'
+          max-retries: '3'
+          artifactory-token: ${{ secrets.ARTIFACTORY_TOKEN }}
+
+  deploy:
+    name: Deploy to ${{ inputs.deploy-environment }}
+    needs: build-scan-publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ inputs.deploy-environment }}
+    steps:
+      - name: Deploy ${{ inputs.service-name }}
+        run: echo "Deploying ${{ inputs.service-name }} build ${{ github.run_number }} to ${{ inputs.deploy-environment }}"

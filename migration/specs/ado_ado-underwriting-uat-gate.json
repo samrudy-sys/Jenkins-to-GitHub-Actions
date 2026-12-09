@@ -1,0 +1,45 @@
+{
+  "id": "ado:ado-underwriting-uat-gate",
+  "name": "ado-underwriting-uat-gate",
+  "system": "ado",
+  "format": "ado-yaml",
+  "source_path": "legacy/ado/pipelines/ado-underwriting-uat-gate.yml",
+  "disposition": "RE-ARCHITECT",
+  "target_workflow": ".github/workflows/underwriting-end-to-end.yml",
+  "capability_signature": [
+    "artifact:fetch",
+    "deploy:environment"
+  ],
+  "steps": [
+    {
+      "order": 1,
+      "capability": "artifact:fetch",
+      "tool": "raw-curl",
+      "has_timeout": false,
+      "has_retry": false,
+      "has_cache": false,
+      "details": "Downloads artifact from Artifactory via raw curl without retry/cache",
+      "standardization_target": ".github/actions/artifactory-fetch"
+    },
+    {
+      "order": 2,
+      "capability": "deploy:environment",
+      "tool": "ado-deployment-job",
+      "target": "uk-gi-underwriting-uat",
+      "details": "Deploys to environment 'uk-gi-underwriting-uat'"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "high",
+      "category": "cross-system-ping-pong",
+      "summary": "Part of an active ADO <-> Jenkins cross-system chain; collapse into native GitHub Actions"
+    }
+  ],
+  "edges": [
+    {
+      "target": "external:artifactory",
+      "kind": "fetch (raw-curl)"
+    }
+  ]
+}

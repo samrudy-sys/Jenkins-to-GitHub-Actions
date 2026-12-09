@@ -1,0 +1,40 @@
+{
+  "id": "jenkins:actuarial-csv-export-2023",
+  "name": "actuarial-csv-export-2023",
+  "system": "jenkins",
+  "format": "freestyle-xml",
+  "source_path": "legacy/jenkins/jobs/actuarial-csv-export-2023/config.xml",
+  "disposition": "RETIRE",
+  "target_workflow": null,
+  "capability_signature": [
+    "scm:checkout",
+    "build:python2"
+  ],
+  "steps": [
+    {
+      "order": 1,
+      "capability": "scm:checkout",
+      "tool": "git-bitbucket-legacy",
+      "details": "References retired Bitbucket Server (bitbucket.aviva.internal)"
+    },
+    {
+      "order": 2,
+      "capability": "build:python2",
+      "tool": "python2",
+      "details": "Executes python2 batch script"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "high",
+      "category": "obsolete-scm",
+      "summary": "Still references retired Bitbucket Server"
+    },
+    {
+      "severity": "medium",
+      "category": "eol-runtime",
+      "summary": "Uses end-of-life Python 2 runtime"
+    }
+  ],
+  "edges": []
+}

@@ -1,0 +1,1326 @@
+{
+  "snapshot_date": "2026-12-01",
+  "estate_context": {
+    "customer_slice": "Aviva UK General Insurance - Policy & Claims Platform (gi-platform)",
+    "total_org_jenkins_jobs_estimate": 30000,
+    "target_ado_to_github_start": "2027"
+  },
+  "summary": {
+    "total_legacy_items": 17,
+    "jenkins_jobs": 12,
+    "ado_pipelines": 5,
+    "active_items": 12,
+    "retired_items": 5,
+    "retired_pct": 29.4,
+    "consolidated_items": 5,
+    "rearchitected_items": 5,
+    "migrated_items": 2,
+    "duplicate_clusters": 1,
+    "ping_pong_chains": 5,
+    "legacy_artifactory_implementations": [
+      "jfrog-cli-v1",
+      "raw-curl",
+      "raw-curl-loop-rollback",
+      "wget-loop"
+    ],
+    "legacy_checkmarx_implementations": [
+      "cx-cli-v1",
+      "jenkins-plugin-step",
+      "shared-groovy-lib"
+    ],
+    "target_reusable_components": [
+      ".github/actions/artifactory-fetch",
+      ".github/actions/artifactory-publish",
+      ".github/actions/checkmarx-scan",
+      ".github/workflows/reusable-java-service.yml",
+      ".github/workflows/reusable-artifactory-bundle.yml",
+      ".github/workflows/reusable-checkmarx-gate.yml"
+    ]
+  },
+  "clusters": [
+    {
+      "cluster_id": "cluster-1",
+      "pattern_name": "Java/Maven Service + Checkmarx SAST + Artifactory Publish",
+      "capability_signature": [
+        "scm:checkout",
+        "build:maven",
+        "sast:checkmarx",
+        "artifact:publish",
+        "trigger:ado"
+      ],
+      "members": [
+        "jenkins:claims-settlement-api",
+        "jenkins:home-quotes-build",
+        "jenkins:motor-quotes-build",
+        "jenkins:pet-quotes-build",
+        "jenkins:travel-quotes-build"
+      ],
+      "member_count": 5,
+      "target_reusable_workflow": ".github/workflows/reusable-java-service.yml",
+      "reduction_pct": 80.0
+    }
+  ],
+  "ping_pong_chains": [
+    {
+      "path": [
+        "jenkins:home-quotes-build",
+        "ado:ado-motor-release",
+        "jenkins:claims-bundle-packager"
+      ],
+      "systems": [
+        "jenkins",
+        "ado",
+        "jenkins"
+      ],
+      "hops": 2,
+      "is_ping_pong": true
+    },
+    {
+      "path": [
+        "jenkins:motor-quotes-build",
+        "ado:ado-motor-release",
+        "jenkins:claims-bundle-packager"
+      ],
+      "systems": [
+        "jenkins",
+        "ado",
+        "jenkins"
+      ],
+      "hops": 2,
+      "is_ping_pong": true
+    },
+    {
+      "path": [
+        "jenkins:pet-quotes-build",
+        "ado:ado-motor-release",
+        "jenkins:claims-bundle-packager"
+      ],
+      "systems": [
+        "jenkins",
+        "ado",
+        "jenkins"
+      ],
+      "hops": 2,
+      "is_ping_pong": true
+    },
+    {
+      "path": [
+        "jenkins:travel-quotes-build",
+        "ado:ado-motor-release",
+        "jenkins:claims-bundle-packager"
+      ],
+      "systems": [
+        "jenkins",
+        "ado",
+        "jenkins"
+      ],
+      "hops": 2,
+      "is_ping_pong": true
+    },
+    {
+      "path": [
+        "ado:ado-underwriting-ci",
+        "jenkins:underwriting-rules-engine",
+        "ado:ado-underwriting-uat-gate"
+      ],
+      "systems": [
+        "ado",
+        "jenkins",
+        "ado"
+      ],
+      "hops": 2,
+      "is_ping_pong": true
+    }
+  ],
+  "items": [
+    {
+      "id": "jenkins:actuarial-csv-export-2023",
+      "name": "actuarial-csv-export-2023",
+      "system": "jenkins",
+      "format": "freestyle-xml",
+      "source_path": "legacy/jenkins/jobs/actuarial-csv-export-2023/config.xml",
+      "telemetry": {
+        "runs_last_90d": 0,
+        "runs_last_365d": 0,
+        "last_run_date": "2025-04-20",
+        "days_since_last_run": 590,
+        "disabled": true,
+        "failure_rate_pct": 0.0,
+        "avg_duration_sec": 180,
+        "artifactory_requests_per_run": 0,
+        "owner_team": "actuarial-retired"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "capability": "scm:checkout",
+          "tool": "git-bitbucket-legacy",
+          "details": "References retired Bitbucket Server (bitbucket.aviva.internal)"
+        },
+        {
+          "order": 2,
+          "capability": "build:python2",
+          "tool": "python2",
+          "details": "Executes python2 batch script"
+        }
+      ],
+      "capability_signature": [
+        "scm:checkout",
+        "build:python2"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "category": "obsolete-scm",
+          "summary": "Still references retired Bitbucket Server"
+        },
+        {
+          "severity": "medium",
+          "category": "eol-runtime",
+          "summary": "Uses end-of-life Python 2 runtime"
+        }
+      ],
+      "edges": [],
+      "disposition": "RETIRE",
+      "wave": 0,
+      "target_workflow": null,
+      "rationale": "0 runs in 90d (last run 590d ago); discard rather than migrate"
+    },
+    {
+      "id": "jenkins:broker-portal-legacy-bb",
+      "name": "broker-portal-legacy-bb",
+      "system": "jenkins",
+      "format": "declarative-jenkinsfile",
+      "source_path": "legacy/jenkins/jobs/broker-portal-legacy-bb/Jenkinsfile",
+      "telemetry": {
+        "runs_last_90d": 0,
+        "runs_last_365d": 0,
+        "last_run_date": "2025-10-15",
+        "days_since_last_run": 412,
+        "disabled": true,
+        "failure_rate_pct": 100.0,
+        "avg_duration_sec": 45,
+        "artifactory_requests_per_run": 0,
+        "owner_team": "unknown-legacy"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "capability": "scm:checkout",
+          "tool": "git-bitbucket-legacy",
+          "details": "References retired Bitbucket Server (bitbucket.aviva.internal)"
+        },
+        {
+          "order": 2,
+          "capability": "build:npm",
+          "tool": "npm",
+          "details": "Installs and builds Node.js app"
+        },
+        {
+          "order": 3,
+          "capability": "deploy:ssh",
+          "tool": "scp",
+          "details": "Copies build output via raw scp to legacy host"
+        }
+      ],
+      "capability_signature": [
+        "scm:checkout",
+        "build:npm",
+        "deploy:ssh"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "category": "obsolete-scm",
+          "summary": "Still references retired Bitbucket Server"
+        },
+        {
+          "severity": "medium",
+          "category": "legacy-ssh-deploy",
+          "summary": "Deploys via raw scp to hardcoded legacy server"
+        }
+      ],
+      "edges": [],
+      "disposition": "RETIRE",
+      "wave": 0,
+      "target_workflow": null,
+      "rationale": "0 runs in 90d (last run 412d ago); discard rather than migrate"
+    },
+    {
+      "id": "jenkins:claims-bundle-packager",
+      "name": "claims-bundle-packager",
+      "system": "jenkins",
+      "format": "scripted-jenkinsfile",
+      "source_path": "legacy/jenkins/jobs/claims-bundle-packager/Jenkinsfile",
+      "telemetry": {
+        "runs_last_90d": 310,
+        "runs_last_365d": 1240,
+        "last_run_date": "2026-12-01",
+        "days_since_last_run": 0,
+        "disabled": false,
+        "failure_rate_pct": 24.5,
+        "avg_duration_sec": 890,
+        "artifactory_requests_per_run": 118,
+        "notes": "50-artifact loop rolls back on failure; transient errors near item #49 cause 2-3x Artifactory request amplification",
+        "owner_team": "gi-claims-platform"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "capability": "scm:checkout",
+          "tool": "git-ado",
+          "details": "Checks out source from Azure DevOps Git"
+        },
+        {
+          "order": 2,
+          "capability": "artifact:fetch_batch",
+          "tool": "raw-curl-loop-rollback",
+          "item_count": 50,
+          "has_timeout": false,
+          "has_retry": false,
+          "has_cache": false,
+          "details": "Sequentially downloads 50 artifacts from Artifactory (raw-curl-loop-rollback)",
+          "standardization_target": ".github/actions/artifactory-fetch"
+        },
+        {
+          "order": 3,
+          "capability": "artifact:publish",
+          "tool": "raw-curl",
+          "has_timeout": false,
+          "has_retry": false,
+          "details": "Publishes build artifact to Artifactory (raw-curl)",
+          "standardization_target": ".github/actions/artifactory-publish"
+        }
+      ],
+      "capability_signature": [
+        "scm:checkout",
+        "artifact:fetch_batch",
+        "artifact:publish"
+      ],
+      "findings": [
+        {
+          "severity": "critical",
+          "category": "artifactory-rollback-amplification",
+          "summary": "Fetches 50 artifacts with no timeout/retry/cache; failure on item #49 rolls back entire staging dir and restarts from #1"
+        },
+        {
+          "severity": "high",
+          "category": "cross-system-ping-pong",
+          "summary": "Part of an active ADO <-> Jenkins cross-system chain; collapse into native GitHub Actions"
+        }
+      ],
+      "edges": [
+        {
+          "target": "external:artifactory",
+          "kind": "batch-fetch x50 (raw-curl-loop-rollback)"
+        },
+        {
+          "target": "external:artifactory",
+          "kind": "publish (raw-curl)"
+        }
+      ],
+      "disposition": "RE-ARCHITECT",
+      "wave": 1,
+      "target_workflow": ".github/workflows/claims-bundle-release.yml",
+      "rationale": "Replace 50-artifact rollback loop with hardened reusable artifactory-fetch action"
+    },
+    {
+      "id": "jenkins:claims-settlement-api",
+      "name": "claims-settlement-api",
+      "system": "jenkins",
+      "format": "declarative-jenkinsfile",
+      "source_path": "legacy/jenkins/jobs/claims-settlement-api/Jenkinsfile",
+      "telemetry": {
+        "runs_last_90d": 265,
+        "runs_last_365d": 980,
+        "last_run_date": "2026-12-01",
+        "days_since_last_run": 0,
+        "disabled": false,
+        "failure_rate_pct": 7.0,
+        "avg_duration_sec": 410,
+        "artifactory_requests_per_run": 1,
+        "owner_team": "gi-claims-platform"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "capability": "scm:checkout",
+          "tool": "git-ado",
+          "details": "Checks out source from Azure DevOps Git"
+        },
+        {
+          "order": 2,
+          "capability": "build:maven",
+          "tool": "maven",
+          "details": "Builds and tests Java service with Maven"
+        },
+        {
+          "order": 3,
+          "capability": "sast:checkmarx",
+          "tool": "shared-groovy-lib",
+          "details": "Runs Checkmarx SAST (shared-groovy-lib) for project GI-Claims-Settlement",
+          "standardization_target": ".github/actions/checkmarx-scan"
+        },
+        {
+          "order": 4,
+          "capability": "artifact:publish",
+          "tool": "jfrog-cli-v1",
+          "has_timeout": false,
+          "has_retry": false,
+          "details": "Publishes build artifact to Artifactory (jfrog-cli-v1)",
+          "standardization_target": ".github/actions/artifactory-publish"
+        },
+        {
+          "order": 5,
+          "capability": "trigger:ado",
+          "tool": "ado-rest-api",
+          "target": "ado-claims-deploy",
+          "details": "Triggers ADO pipeline 'ado-claims-deploy' via REST API"
+        }
+      ],
+      "capability_signature": [
+        "scm:checkout",
+        "build:maven",
+        "sast:checkmarx",
+        "artifact:publish",
+        "trigger:ado"
+      ],
+      "findings": [],
+      "edges": [
+        {
+          "target": "external:checkmarx",
+          "kind": "sast (shared-groovy-lib)"
+        },
+        {
+          "target": "external:artifactory",
+          "kind": "publish (jfrog-cli-v1)"
+        },
+        {
+          "target": "ado:ado-claims-deploy",
+          "kind": "jenkins->ado (REST)"
+        }
+      ],
+      "disposition": "CONSOLIDATE",
+      "wave": 2,
+      "target_workflow": ".github/workflows/claims-settlement-api.yml",
+      "rationale": "Near-duplicate pattern; collapse into 15-line caller to reusable-java-service.yml"
+    },
+    {
+      "id": "jenkins:home-quotes-build",
+      "name": "home-quotes-build",
+      "system": "jenkins",
+      "format": "declarative-jenkinsfile",
+      "source_path": "legacy/jenkins/jobs/home-quotes-build/Jenkinsfile",
+      "telemetry": {
+        "runs_last_90d": 288,
+        "runs_last_365d": 1120,
+        "last_run_date": "2026-11-30",
+        "days_since_last_run": 1,
+        "disabled": false,
+        "failure_rate_pct": 5.8,
+        "avg_duration_sec": 325,
+        "artifactory_requests_per_run": 1,
+        "owner_team": "gi-quotes-home"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "capability": "scm:checkout",
+          "tool": "git-ado",
+          "details": "Checks out source from Azure DevOps Git"
+        },
+        {
+          "order": 2,
+          "capability": "build:maven",
+          "tool": "maven",
+          "details": "Builds and tests Java service with Maven"
+        },
+        {
+          "order": 3,
+          "capability": "sast:checkmarx",
+          "tool": "cx-cli-v1",
+          "details": "Runs Checkmarx SAST (cx-cli-v1) for project GI-Home-Quotes",
+          "standardization_target": ".github/actions/checkmarx-scan"
+        },
+        {
+          "order": 4,
+          "capability": "artifact:publish",
+          "tool": "raw-curl",
+          "has_timeout": false,
+          "has_retry": false,
+          "details": "Publishes build artifact to Artifactory (raw-curl)",
+          "standardization_target": ".github/actions/artifactory-publish"
+        },
+        {
+          "order": 5,
+          "capability": "trigger:ado",
+          "tool": "az-cli",
+          "target": "ado-motor-release",
+          "details": "Triggers ADO pipeline 'ado-motor-release' via az pipelines run"
+        }
+      ],
+      "capability_signature": [
+        "scm:checkout",
+        "build:maven",
+        "sast:checkmarx",
+        "artifact:publish",
+        "trigger:ado"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "category": "cross-system-ping-pong",
+          "summary": "Part of an active ADO <-> Jenkins cross-system chain; collapse into native GitHub Actions"
+        }
+      ],
+      "edges": [
+        {
+          "target": "external:checkmarx",
+          "kind": "sast (cx-cli-v1)"
+        },
+        {
+          "target": "external:artifactory",
+          "kind": "publish (raw-curl)"
+        },
+        {
+          "target": "ado:ado-motor-release",
+          "kind": "jenkins->ado"
+        }
+      ],
+      "disposition": "CONSOLIDATE",
+      "wave": 2,
+      "target_workflow": ".github/workflows/home-quotes.yml",
+      "rationale": "Near-duplicate pattern; collapse into 15-line caller to reusable-java-service.yml"
+    },
+    {
+      "id": "jenkins:motor-quotes-build",
+      "name": "motor-quotes-build",
+      "system": "jenkins",
+      "format": "declarative-jenkinsfile",
+      "source_path": "legacy/jenkins/jobs/motor-quotes-build/Jenkinsfile",
+      "telemetry": {
+        "runs_last_90d": 412,
+        "runs_last_365d": 1540,
+        "last_run_date": "2026-12-01",
+        "days_since_last_run": 0,
+        "disabled": false,
+        "failure_rate_pct": 6.4,
+        "avg_duration_sec": 340,
+        "artifactory_requests_per_run": 1,
+        "owner_team": "gi-quotes-motor"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "capability": "scm:checkout",
+          "tool": "git-ado",
+          "details": "Checks out source from Azure DevOps Git"
+        },
+        {
+          "order": 2,
+          "capability": "build:maven",
+          "tool": "maven",
+          "details": "Builds and tests Java service with Maven"
+        },
+        {
+          "order": 3,
+          "capability": "sast:checkmarx",
+          "tool": "cx-cli-v1",
+          "details": "Runs Checkmarx SAST (cx-cli-v1) for project GI-Motor-Quotes",
+          "standardization_target": ".github/actions/checkmarx-scan"
+        },
+        {
+          "order": 4,
+          "capability": "artifact:publish",
+          "tool": "raw-curl",
+          "has_timeout": false,
+          "has_retry": false,
+          "details": "Publishes build artifact to Artifactory (raw-curl)",
+          "standardization_target": ".github/actions/artifactory-publish"
+        },
+        {
+          "order": 5,
+          "capability": "trigger:ado",
+          "tool": "az-cli",
+          "target": "ado-motor-release",
+          "details": "Triggers ADO pipeline 'ado-motor-release' via az pipelines run"
+        }
+      ],
+      "capability_signature": [
+        "scm:checkout",
+        "build:maven",
+        "sast:checkmarx",
+        "artifact:publish",
+        "trigger:ado"
+      ],
+      "findings": [
+        {
+          "severity": "medium",
+          "category": "inconsistent-checkmarx",
+          "summary": "Uses legacy cx-cli v1 with --force flag and bespoke threshold"
+        },
+        {
+          "severity": "high",
+          "category": "cross-system-ping-pong",
+          "summary": "Part of an active ADO <-> Jenkins cross-system chain; collapse into native GitHub Actions"
+        }
+      ],
+      "edges": [
+        {
+          "target": "external:checkmarx",
+          "kind": "sast (cx-cli-v1)"
+        },
+        {
+          "target": "external:artifactory",
+          "kind": "publish (raw-curl)"
+        },
+        {
+          "target": "ado:ado-motor-release",
+          "kind": "jenkins->ado"
+        }
+      ],
+      "disposition": "CONSOLIDATE",
+      "wave": 2,
+      "target_workflow": ".github/workflows/motor-quotes.yml",
+      "rationale": "Near-duplicate pattern; collapse into 15-line caller to reusable-java-service.yml"
+    },
+    {
+      "id": "jenkins:motor-quotes-build-copy-backup",
+      "name": "motor-quotes-build-copy-backup",
+      "system": "jenkins",
+      "format": "declarative-jenkinsfile",
+      "source_path": "legacy/jenkins/jobs/motor-quotes-build-copy-backup/Jenkinsfile",
+      "telemetry": {
+        "runs_last_90d": 0,
+        "runs_last_365d": 0,
+        "last_run_date": "2026-04-12",
+        "days_since_last_run": 233,
+        "disabled": false,
+        "failure_rate_pct": 0.0,
+        "avg_duration_sec": 340,
+        "artifactory_requests_per_run": 0,
+        "owner_team": "gi-quotes-motor"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "capability": "scm:checkout",
+          "tool": "git-ado",
+          "details": "Checks out source from Azure DevOps Git"
+        },
+        {
+          "order": 2,
+          "capability": "build:maven",
+          "tool": "maven",
+          "details": "Builds and tests Java service with Maven"
+        },
+        {
+          "order": 3,
+          "capability": "sast:checkmarx",
+          "tool": "cx-cli-v1",
+          "details": "Runs Checkmarx SAST (cx-cli-v1) for project GI-Motor-Quotes",
+          "standardization_target": ".github/actions/checkmarx-scan"
+        },
+        {
+          "order": 4,
+          "capability": "artifact:publish",
+          "tool": "raw-curl",
+          "has_timeout": false,
+          "has_retry": false,
+          "details": "Publishes build artifact to Artifactory (raw-curl)",
+          "standardization_target": ".github/actions/artifactory-publish"
+        },
+        {
+          "order": 5,
+          "capability": "trigger:ado",
+          "tool": "az-cli",
+          "target": "ado-motor-release",
+          "details": "Triggers ADO pipeline 'ado-motor-release' via az pipelines run"
+        }
+      ],
+      "capability_signature": [
+        "scm:checkout",
+        "build:maven",
+        "sast:checkmarx",
+        "artifact:publish",
+        "trigger:ado"
+      ],
+      "findings": [
+        {
+          "severity": "medium",
+          "category": "inconsistent-checkmarx",
+          "summary": "Uses legacy cx-cli v1 with --force flag and bespoke threshold"
+        }
+      ],
+      "edges": [
+        {
+          "target": "external:checkmarx",
+          "kind": "sast (cx-cli-v1)"
+        },
+        {
+          "target": "external:artifactory",
+          "kind": "publish (raw-curl)"
+        },
+        {
+          "target": "ado:ado-motor-release",
+          "kind": "jenkins->ado"
+        }
+      ],
+      "disposition": "RETIRE",
+      "wave": 0,
+      "target_workflow": null,
+      "rationale": "0 runs in 90d (last run 233d ago); discard rather than migrate"
+    },
+    {
+      "id": "jenkins:pet-quotes-build",
+      "name": "pet-quotes-build",
+      "system": "jenkins",
+      "format": "declarative-jenkinsfile",
+      "source_path": "legacy/jenkins/jobs/pet-quotes-build/Jenkinsfile",
+      "telemetry": {
+        "runs_last_90d": 144,
+        "runs_last_365d": 590,
+        "last_run_date": "2026-11-28",
+        "days_since_last_run": 3,
+        "disabled": false,
+        "failure_rate_pct": 4.2,
+        "avg_duration_sec": 310,
+        "artifactory_requests_per_run": 1,
+        "owner_team": "gi-quotes-pet"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "capability": "scm:checkout",
+          "tool": "git-ado",
+          "details": "Checks out source from Azure DevOps Git"
+        },
+        {
+          "order": 2,
+          "capability": "build:maven",
+          "tool": "maven",
+          "details": "Builds and tests Java service with Maven"
+        },
+        {
+          "order": 3,
+          "capability": "sast:checkmarx",
+          "tool": "cx-cli-v1",
+          "details": "Runs Checkmarx SAST (cx-cli-v1) for project GI-Pet-Quotes",
+          "standardization_target": ".github/actions/checkmarx-scan"
+        },
+        {
+          "order": 4,
+          "capability": "artifact:publish",
+          "tool": "raw-curl",
+          "has_timeout": false,
+          "has_retry": false,
+          "details": "Publishes build artifact to Artifactory (raw-curl)",
+          "standardization_target": ".github/actions/artifactory-publish"
+        },
+        {
+          "order": 5,
+          "capability": "trigger:ado",
+          "tool": "az-cli",
+          "target": "ado-motor-release",
+          "details": "Triggers ADO pipeline 'ado-motor-release' via az pipelines run"
+        }
+      ],
+      "capability_signature": [
+        "scm:checkout",
+        "build:maven",
+        "sast:checkmarx",
+        "artifact:publish",
+        "trigger:ado"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "category": "security-gate-bypass",
+          "summary": "Checkmarx scan errors silently ignored via '|| true'"
+        },
+        {
+          "severity": "high",
+          "category": "cross-system-ping-pong",
+          "summary": "Part of an active ADO <-> Jenkins cross-system chain; collapse into native GitHub Actions"
+        }
+      ],
+      "edges": [
+        {
+          "target": "external:checkmarx",
+          "kind": "sast (cx-cli-v1)"
+        },
+        {
+          "target": "external:artifactory",
+          "kind": "publish (raw-curl)"
+        },
+        {
+          "target": "ado:ado-motor-release",
+          "kind": "jenkins->ado"
+        }
+      ],
+      "disposition": "CONSOLIDATE",
+      "wave": 2,
+      "target_workflow": ".github/workflows/pet-quotes.yml",
+      "rationale": "Near-duplicate pattern; collapse into 15-line caller to reusable-java-service.yml"
+    },
+    {
+      "id": "jenkins:policy-docs-batch",
+      "name": "policy-docs-batch",
+      "system": "jenkins",
+      "format": "freestyle-xml",
+      "source_path": "legacy/jenkins/jobs/policy-docs-batch/config.xml",
+      "telemetry": {
+        "runs_last_90d": 64,
+        "runs_last_365d": 255,
+        "last_run_date": "2026-12-01",
+        "days_since_last_run": 0,
+        "disabled": false,
+        "failure_rate_pct": 11.2,
+        "avg_duration_sec": 520,
+        "artifactory_requests_per_run": 12,
+        "owner_team": "gi-policy-ops"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "capability": "scm:checkout",
+          "tool": "git-ado",
+          "details": "Checks out source from Azure DevOps Git"
+        },
+        {
+          "order": 2,
+          "capability": "build:python3",
+          "tool": "python3",
+          "details": "Executes python3 batch script"
+        },
+        {
+          "order": 3,
+          "capability": "artifact:fetch_batch",
+          "tool": "wget-loop",
+          "item_count": 12,
+          "has_timeout": false,
+          "has_retry": false,
+          "has_cache": false,
+          "details": "Sequentially downloads 12 artifacts from Artifactory (wget-loop)",
+          "standardization_target": ".github/actions/artifactory-fetch"
+        },
+        {
+          "order": 4,
+          "capability": "trigger:jenkins",
+          "tool": "jenkins-build-trigger",
+          "target": "claims-bundle-packager",
+          "details": "Triggers downstream Jenkins job 'claims-bundle-packager'"
+        }
+      ],
+      "capability_signature": [
+        "scm:checkout",
+        "build:python3",
+        "artifact:fetch_batch",
+        "trigger:jenkins"
+      ],
+      "findings": [
+        {
+          "severity": "medium",
+          "category": "unresilient-artifactory",
+          "summary": "Downloads 12 artifacts via raw wget loop without retries, timeouts, or caching"
+        }
+      ],
+      "edges": [
+        {
+          "target": "external:artifactory",
+          "kind": "batch-fetch x12 (wget-loop)"
+        },
+        {
+          "target": "jenkins:claims-bundle-packager",
+          "kind": "jenkins->jenkins"
+        }
+      ],
+      "disposition": "MIGRATE",
+      "wave": 3,
+      "target_workflow": ".github/workflows/claims-bundle-release.yml",
+      "rationale": "Active pipeline; migrate onto reusable Artifactory & Checkmarx components"
+    },
+    {
+      "id": "jenkins:temp-hotfix-claims-poc",
+      "name": "temp-hotfix-claims-poc",
+      "system": "jenkins",
+      "format": "scripted-jenkinsfile",
+      "source_path": "legacy/jenkins/jobs/temp-hotfix-claims-poc/Jenkinsfile",
+      "telemetry": {
+        "runs_last_90d": 0,
+        "runs_last_365d": 0,
+        "last_run_date": "2024-11-04",
+        "days_since_last_run": 757,
+        "disabled": false,
+        "failure_rate_pct": 0.0,
+        "avg_duration_sec": 95,
+        "artifactory_requests_per_run": 0,
+        "owner_team": "unknown-legacy"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "capability": "scm:checkout",
+          "tool": "git-ado",
+          "details": "Checks out source from Azure DevOps Git"
+        },
+        {
+          "order": 2,
+          "capability": "build:maven",
+          "tool": "maven",
+          "details": "Builds and tests Java service with Maven"
+        },
+        {
+          "order": 3,
+          "capability": "deploy:ssh",
+          "tool": "scp",
+          "details": "Copies build output via raw scp to legacy host"
+        }
+      ],
+      "capability_signature": [
+        "scm:checkout",
+        "build:maven",
+        "deploy:ssh"
+      ],
+      "findings": [
+        {
+          "severity": "medium",
+          "category": "legacy-ssh-deploy",
+          "summary": "Deploys via raw scp to hardcoded legacy server"
+        }
+      ],
+      "edges": [],
+      "disposition": "RETIRE",
+      "wave": 0,
+      "target_workflow": null,
+      "rationale": "0 runs in 90d (last run 757d ago); discard rather than migrate"
+    },
+    {
+      "id": "jenkins:travel-quotes-build",
+      "name": "travel-quotes-build",
+      "system": "jenkins",
+      "format": "declarative-jenkinsfile",
+      "source_path": "legacy/jenkins/jobs/travel-quotes-build/Jenkinsfile",
+      "telemetry": {
+        "runs_last_90d": 195,
+        "runs_last_365d": 760,
+        "last_run_date": "2026-11-29",
+        "days_since_last_run": 2,
+        "disabled": false,
+        "failure_rate_pct": 8.1,
+        "avg_duration_sec": 355,
+        "artifactory_requests_per_run": 1,
+        "owner_team": "gi-quotes-travel"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "capability": "scm:checkout",
+          "tool": "git-ado",
+          "details": "Checks out source from Azure DevOps Git"
+        },
+        {
+          "order": 2,
+          "capability": "build:maven",
+          "tool": "maven",
+          "details": "Builds and tests Java service with Maven"
+        },
+        {
+          "order": 3,
+          "capability": "sast:checkmarx",
+          "tool": "cx-cli-v1",
+          "details": "Runs Checkmarx SAST (cx-cli-v1) for project GI-Travel-Quotes",
+          "standardization_target": ".github/actions/checkmarx-scan"
+        },
+        {
+          "order": 4,
+          "capability": "artifact:publish",
+          "tool": "raw-curl",
+          "has_timeout": false,
+          "has_retry": false,
+          "details": "Publishes build artifact to Artifactory (raw-curl)",
+          "standardization_target": ".github/actions/artifactory-publish"
+        },
+        {
+          "order": 5,
+          "capability": "trigger:ado",
+          "tool": "az-cli",
+          "target": "ado-motor-release",
+          "details": "Triggers ADO pipeline 'ado-motor-release' via az pipelines run"
+        }
+      ],
+      "capability_signature": [
+        "scm:checkout",
+        "build:maven",
+        "sast:checkmarx",
+        "artifact:publish",
+        "trigger:ado"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "category": "cross-system-ping-pong",
+          "summary": "Part of an active ADO <-> Jenkins cross-system chain; collapse into native GitHub Actions"
+        }
+      ],
+      "edges": [
+        {
+          "target": "external:checkmarx",
+          "kind": "sast (cx-cli-v1)"
+        },
+        {
+          "target": "external:artifactory",
+          "kind": "publish (raw-curl)"
+        },
+        {
+          "target": "ado:ado-motor-release",
+          "kind": "jenkins->ado"
+        }
+      ],
+      "disposition": "CONSOLIDATE",
+      "wave": 2,
+      "target_workflow": ".github/workflows/travel-quotes.yml",
+      "rationale": "Near-duplicate pattern; collapse into 15-line caller to reusable-java-service.yml"
+    },
+    {
+      "id": "jenkins:underwriting-rules-engine",
+      "name": "underwriting-rules-engine",
+      "system": "jenkins",
+      "format": "scripted-jenkinsfile",
+      "source_path": "legacy/jenkins/jobs/underwriting-rules-engine/Jenkinsfile",
+      "telemetry": {
+        "runs_last_90d": 230,
+        "runs_last_365d": 890,
+        "last_run_date": "2026-12-01",
+        "days_since_last_run": 0,
+        "disabled": false,
+        "failure_rate_pct": 9.3,
+        "avg_duration_sec": 470,
+        "artifactory_requests_per_run": 1,
+        "owner_team": "gi-underwriting"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "capability": "scm:checkout",
+          "tool": "git-ado",
+          "details": "Checks out source from Azure DevOps Git"
+        },
+        {
+          "order": 2,
+          "capability": "build:gradle",
+          "tool": "gradle",
+          "details": "Builds and tests Java service with Gradle"
+        },
+        {
+          "order": 3,
+          "capability": "sast:checkmarx",
+          "tool": "jenkins-plugin-step",
+          "details": "Runs Checkmarx SAST (jenkins-plugin-step) for project GI-Underwriting-Rules",
+          "standardization_target": ".github/actions/checkmarx-scan"
+        },
+        {
+          "order": 4,
+          "capability": "artifact:publish",
+          "tool": "raw-curl",
+          "has_timeout": false,
+          "has_retry": false,
+          "details": "Publishes build artifact to Artifactory (raw-curl)",
+          "standardization_target": ".github/actions/artifactory-publish"
+        },
+        {
+          "order": 5,
+          "capability": "trigger:ado",
+          "tool": "az-cli",
+          "target": "ado-underwriting-uat-gate",
+          "details": "Triggers ADO pipeline 'ado-underwriting-uat-gate' via az pipelines run"
+        }
+      ],
+      "capability_signature": [
+        "scm:checkout",
+        "build:gradle",
+        "sast:checkmarx",
+        "artifact:publish",
+        "trigger:ado"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "category": "cross-system-ping-pong",
+          "summary": "Part of an active ADO <-> Jenkins cross-system chain; collapse into native GitHub Actions"
+        }
+      ],
+      "edges": [
+        {
+          "target": "external:checkmarx",
+          "kind": "sast (jenkins-plugin-step)"
+        },
+        {
+          "target": "external:artifactory",
+          "kind": "publish (raw-curl)"
+        },
+        {
+          "target": "ado:ado-underwriting-uat-gate",
+          "kind": "jenkins->ado"
+        }
+      ],
+      "disposition": "RE-ARCHITECT",
+      "wave": 2,
+      "target_workflow": ".github/workflows/underwriting-end-to-end.yml",
+      "rationale": "Collapse 3-hop ADO -> Jenkins -> ADO ping-pong into single GHA workflow with environment gate"
+    },
+    {
+      "id": "ado:ado-claims-deploy",
+      "name": "ado-claims-deploy",
+      "system": "ado",
+      "format": "ado-yaml",
+      "source_path": "legacy/ado/pipelines/ado-claims-deploy.yml",
+      "telemetry": {
+        "runs_last_90d": 245,
+        "runs_last_365d": 910,
+        "last_run_date": "2026-12-01",
+        "days_since_last_run": 0,
+        "disabled": false,
+        "owner_team": "gi-claims-platform"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "capability": "artifact:fetch",
+          "tool": "raw-curl",
+          "has_timeout": false,
+          "has_retry": false,
+          "has_cache": false,
+          "details": "Downloads artifact from Artifactory via raw curl without retry/cache",
+          "standardization_target": ".github/actions/artifactory-fetch"
+        },
+        {
+          "order": 2,
+          "capability": "deploy:environment",
+          "tool": "ado-deployment-job",
+          "target": "uk-gi-claims-staging",
+          "details": "Deploys to environment 'uk-gi-claims-staging'"
+        }
+      ],
+      "capability_signature": [
+        "artifact:fetch",
+        "deploy:environment"
+      ],
+      "findings": [],
+      "edges": [
+        {
+          "target": "external:artifactory",
+          "kind": "fetch (raw-curl)"
+        }
+      ],
+      "disposition": "MIGRATE",
+      "wave": 3,
+      "target_workflow": ".github/workflows/claims-bundle-release.yml",
+      "rationale": "Active pipeline; migrate onto reusable Artifactory & Checkmarx components"
+    },
+    {
+      "id": "ado:ado-legacy-bitbucket-sync",
+      "name": "ado-legacy-bitbucket-sync",
+      "system": "ado",
+      "format": "ado-yaml",
+      "source_path": "legacy/ado/pipelines/ado-legacy-bitbucket-sync.yml",
+      "telemetry": {
+        "runs_last_90d": 0,
+        "runs_last_365d": 0,
+        "last_run_date": "2025-08-01",
+        "days_since_last_run": 487,
+        "disabled": true,
+        "owner_team": "unknown-legacy"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "capability": "scm:checkout",
+          "tool": "git-bitbucket-legacy",
+          "details": "References retired Bitbucket Server (bitbucket.aviva.internal)"
+        }
+      ],
+      "capability_signature": [
+        "scm:checkout"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "category": "obsolete-scm",
+          "summary": "Still references retired Bitbucket Server"
+        }
+      ],
+      "edges": [],
+      "disposition": "RETIRE",
+      "wave": 0,
+      "target_workflow": null,
+      "rationale": "0 runs in 90d (last run 487d ago); discard rather than migrate"
+    },
+    {
+      "id": "ado:ado-motor-release",
+      "name": "ado-motor-release",
+      "system": "ado",
+      "format": "ado-yaml",
+      "source_path": "legacy/ado/pipelines/ado-motor-release.yml",
+      "telemetry": {
+        "runs_last_90d": 1039,
+        "runs_last_365d": 4010,
+        "last_run_date": "2026-12-01",
+        "days_since_last_run": 0,
+        "disabled": false,
+        "owner_team": "gi-release-eng"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "capability": "artifact:fetch",
+          "tool": "raw-curl",
+          "has_timeout": false,
+          "has_retry": false,
+          "has_cache": false,
+          "details": "Downloads artifact from Artifactory via raw curl without retry/cache",
+          "standardization_target": ".github/actions/artifactory-fetch"
+        },
+        {
+          "order": 2,
+          "capability": "trigger:jenkins",
+          "tool": "JenkinsQueueJob@2",
+          "target": "claims-bundle-packager",
+          "details": "Delegates execution to Jenkins job 'claims-bundle-packager'"
+        },
+        {
+          "order": 3,
+          "capability": "deploy:environment",
+          "tool": "ado-deployment-job",
+          "target": "uk-gi-staging",
+          "details": "Deploys to environment 'uk-gi-staging'"
+        }
+      ],
+      "capability_signature": [
+        "artifact:fetch",
+        "trigger:jenkins",
+        "deploy:environment"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "category": "cross-system-ping-pong",
+          "summary": "Part of an active ADO <-> Jenkins cross-system chain; collapse into native GitHub Actions"
+        }
+      ],
+      "edges": [
+        {
+          "target": "external:artifactory",
+          "kind": "fetch (raw-curl)"
+        },
+        {
+          "target": "jenkins:claims-bundle-packager",
+          "kind": "ado->jenkins"
+        }
+      ],
+      "disposition": "RE-ARCHITECT",
+      "wave": 2,
+      "target_workflow": ".github/workflows/reusable-java-service.yml",
+      "rationale": "Absorb staging deployment stage into reusable GHA workflow; remove JenkinsQueueJob@2 hop"
+    },
+    {
+      "id": "ado:ado-underwriting-ci",
+      "name": "ado-underwriting-ci",
+      "system": "ado",
+      "format": "ado-yaml",
+      "source_path": "legacy/ado/pipelines/ado-underwriting-ci.yml",
+      "telemetry": {
+        "runs_last_90d": 230,
+        "runs_last_365d": 890,
+        "last_run_date": "2026-12-01",
+        "days_since_last_run": 0,
+        "disabled": false,
+        "owner_team": "gi-underwriting"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "capability": "trigger:jenkins",
+          "tool": "JenkinsQueueJob@2",
+          "target": "underwriting-rules-engine",
+          "details": "Delegates execution to Jenkins job 'underwriting-rules-engine'"
+        }
+      ],
+      "capability_signature": [
+        "trigger:jenkins"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "category": "cross-system-ping-pong",
+          "summary": "Part of an active ADO <-> Jenkins cross-system chain; collapse into native GitHub Actions"
+        }
+      ],
+      "edges": [
+        {
+          "target": "jenkins:underwriting-rules-engine",
+          "kind": "ado->jenkins"
+        }
+      ],
+      "disposition": "RE-ARCHITECT",
+      "wave": 2,
+      "target_workflow": ".github/workflows/underwriting-end-to-end.yml",
+      "rationale": "Collapse 3-hop ADO -> Jenkins -> ADO ping-pong into single GHA workflow with environment gate"
+    },
+    {
+      "id": "ado:ado-underwriting-uat-gate",
+      "name": "ado-underwriting-uat-gate",
+      "system": "ado",
+      "format": "ado-yaml",
+      "source_path": "legacy/ado/pipelines/ado-underwriting-uat-gate.yml",
+      "telemetry": {
+        "runs_last_90d": 208,
+        "runs_last_365d": 805,
+        "last_run_date": "2026-12-01",
+        "days_since_last_run": 0,
+        "disabled": false,
+        "owner_team": "gi-underwriting"
+      },
+      "steps": [
+        {
+          "order": 1,
+          "capability": "artifact:fetch",
+          "tool": "raw-curl",
+          "has_timeout": false,
+          "has_retry": false,
+          "has_cache": false,
+          "details": "Downloads artifact from Artifactory via raw curl without retry/cache",
+          "standardization_target": ".github/actions/artifactory-fetch"
+        },
+        {
+          "order": 2,
+          "capability": "deploy:environment",
+          "tool": "ado-deployment-job",
+          "target": "uk-gi-underwriting-uat",
+          "details": "Deploys to environment 'uk-gi-underwriting-uat'"
+        }
+      ],
+      "capability_signature": [
+        "artifact:fetch",
+        "deploy:environment"
+      ],
+      "findings": [
+        {
+          "severity": "high",
+          "category": "cross-system-ping-pong",
+          "summary": "Part of an active ADO <-> Jenkins cross-system chain; collapse into native GitHub Actions"
+        }
+      ],
+      "edges": [
+        {
+          "target": "external:artifactory",
+          "kind": "fetch (raw-curl)"
+        }
+      ],
+      "disposition": "RE-ARCHITECT",
+      "wave": 2,
+      "target_workflow": ".github/workflows/underwriting-end-to-end.yml",
+      "rationale": "Collapse 3-hop ADO -> Jenkins -> ADO ping-pong into single GHA workflow with environment gate"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "id": "jenkins:home-quotes-build",
+  "name": "home-quotes-build",
+  "system": "jenkins",
+  "format": "declarative-jenkinsfile",
+  "source_path": "legacy/jenkins/jobs/home-quotes-build/Jenkinsfile",
+  "disposition": "CONSOLIDATE",
+  "target_workflow": ".github/workflows/home-quotes.yml",
+  "capability_signature": [
+    "scm:checkout",
+    "build:maven",
+    "sast:checkmarx",
+    "artifact:publish",
+    "trigger:ado"
+  ],
+  "steps": [
+    {
+      "order": 1,
+      "capability": "scm:checkout",
+      "tool": "git-ado",
+      "details": "Checks out source from Azure DevOps Git"
+    },
+    {
+      "order": 2,
+      "capability": "build:maven",
+      "tool": "maven",
+      "details": "Builds and tests Java service with Maven"
+    },
+    {
+      "order": 3,
+      "capability": "sast:checkmarx",
+      "tool": "cx-cli-v1",
+      "details": "Runs Checkmarx SAST (cx-cli-v1) for project GI-Home-Quotes",
+      "standardization_target": ".github/actions/checkmarx-scan"
+    },
+    {
+      "order": 4,
+      "capability": "artifact:publish",
+      "tool": "raw-curl",
+      "has_timeout": false,
+      "has_retry": false,
+      "details": "Publishes build artifact to Artifactory (raw-curl)",
+      "standardization_target": ".github/actions/artifactory-publish"
+    },
+    {
+      "order": 5,
+      "capability": "trigger:ado",
+      "tool": "az-cli",
+      "target": "ado-motor-release",
+      "details": "Triggers ADO pipeline 'ado-motor-release' via az pipelines run"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "high",
+      "category": "cross-system-ping-pong",
+      "summary": "Part of an active ADO <-> Jenkins cross-system chain; collapse into native GitHub Actions"
+    }
+  ],
+  "edges": [
+    {
+      "target": "external:checkmarx",
+      "kind": "sast (cx-cli-v1)"
+    },
+    {
+      "target": "external:artifactory",
+      "kind": "publish (raw-curl)"
+    },
+    {
+      "target": "ado:ado-motor-release",
+      "kind": "jenkins->ado"
+    }
+  ]
+}

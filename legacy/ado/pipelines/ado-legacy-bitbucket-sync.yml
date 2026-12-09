@@ -1,0 +1,22 @@
+# DEAD / OBSOLETE: Bitbucket-era repo mirror sync pipeline; 0 runs in 365+ days.
+trigger: none
+
+schedules:
+  - cron: '0 3 * * *'
+    displayName: 'Nightly Bitbucket Sync (disabled)'
+    branches:
+      include:
+        - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+stages:
+  - stage: MirrorBitbucket
+    jobs:
+      - job: Sync
+        steps:
+          - script: |
+              git clone --mirror ssh://git@bitbucket.aviva.internal:7999/GI/gi-monorepo.git
+              git push --mirror https://dev.azure.com/aviva-uk-gi/GeneralInsurance/_git/gi-monorepo
+            displayName: 'Mirror Bitbucket to ADO'

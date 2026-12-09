@@ -1,0 +1,42 @@
+{
+  "id": "jenkins:temp-hotfix-claims-poc",
+  "name": "temp-hotfix-claims-poc",
+  "system": "jenkins",
+  "format": "scripted-jenkinsfile",
+  "source_path": "legacy/jenkins/jobs/temp-hotfix-claims-poc/Jenkinsfile",
+  "disposition": "RETIRE",
+  "target_workflow": null,
+  "capability_signature": [
+    "scm:checkout",
+    "build:maven",
+    "deploy:ssh"
+  ],
+  "steps": [
+    {
+      "order": 1,
+      "capability": "scm:checkout",
+      "tool": "git-ado",
+      "details": "Checks out source from Azure DevOps Git"
+    },
+    {
+      "order": 2,
+      "capability": "build:maven",
+      "tool": "maven",
+      "details": "Builds and tests Java service with Maven"
+    },
+    {
+      "order": 3,
+      "capability": "deploy:ssh",
+      "tool": "scp",
+      "details": "Copies build output via raw scp to legacy host"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "medium",
+      "category": "legacy-ssh-deploy",
+      "summary": "Deploys via raw scp to hardcoded legacy server"
+    }
+  ],
+  "edges": []
+}

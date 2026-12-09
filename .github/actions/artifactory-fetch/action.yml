@@ -1,0 +1,67 @@
+name: 'Aviva Hardened Artifactory Fetch'
+description: 'Fetches one or more artifacts from Artifactory with per-item timeouts, exponential backoff retries, GHA cache, and partial-resume (no full rollback on item failure).'
+
+inputs:
+  artifactory-url:
+    description: 'Base Artifactory repository URL'
+    required: true
+  manifest-file:
+    description: 'Path to newline-delimited or JSON artifact manifest'
+    required: true
+  output-dir:
+    description: 'Directory to write downloaded artifacts'
+    required: false
+    default: 'staging'
+  timeout-seconds:
+    description: 'Per-artifact HTTP timeout in seconds'
+    required: false
+    default: '15'
+  max-retries:
+    description: 'Maximum retry attempts per individual artifact'
+    required: false
+    default: '4'
+  concurrency:
+    description: 'Bounded parallel downloads'
+    required: false
+    default: '4'
+  cache-key-prefix:
+    description: 'Prefix for actions/cache key'
+    required: false
+    default: 'aviva-artifactory'
+  artifactory-token:
+    description: 'Artifactory API token (pass via secrets)'
+    required: true
+
+outputs:
+  fetch-report:
+    description: 'Path to JSON telemetry report for the fetch operation'
+    value: ${{ steps.fetch.outputs.report }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Restore Artifactory artifact cache
+      uses: actions/cache@v4
+      with:
+        path: .artifactory-cache
+        key: ${{ inputs.cache-key-prefix }}-${{ hashFiles(inputs.manifest-file) }}
+        restore-keys: |
+          ${{ inputs.cache-key-prefix }}-
+
+    - name: Fetch artifacts with retries, timeouts, and partial-resume
+      id: fetch
+      shell: bash
+      env:
+        ARTIFACTORY_TOKEN: ${{ inputs.artifactory-token }}
+      run: |
+        set -euo pipefail
+        python3 "${{ github.action_path }}/fetch.py" \
+          --base-url "${{ inputs.artifactory-url }}" \
+          --manifest "${{ inputs.manifest-file }}" \
+          --output-dir "${{ inputs.output-dir }}" \
+          --cache-dir ".artifactory-cache" \
+          --timeout-seconds "${{ inputs.timeout-seconds }}" \
+          --max-retries "${{ inputs.max-retries }}" \
+          --concurrency "${{ inputs.concurrency }}" \
+          --report-out "artifactory-fetch-report.json"
+        echo "report=artifactory-fetch-report.json" >> "$GITHUB_OUTPUT"

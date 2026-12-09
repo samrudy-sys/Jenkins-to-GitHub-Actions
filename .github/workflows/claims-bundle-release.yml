@@ -1,0 +1,30 @@
+name: Claims Bundle Release
+
+# Replaces Jenkins claims-bundle-packager (50-artifact rollback bug) + policy-docs-batch + ADO ado-claims-deploy
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 2 * * 1-5'
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  security-gate:
+    uses: ./.github/workflows/reusable-checkmarx-gate.yml
+    with:
+      project-name: GI-Claims-Bundle
+      preset: Aviva-Default
+      high-threshold: '0'
+    secrets: inherit
+
+  assemble-claims-bundle:
+    needs: security-gate
+    uses: ./.github/workflows/reusable-artifactory-bundle.yml
+    with:
+      bundle-name: claims-release-bundle
+      manifest-file: migration/evidence/claims-bundle-manifest.txt
+      timeout-seconds: '15'
+      max-retries: '4'
+    secrets: inherit

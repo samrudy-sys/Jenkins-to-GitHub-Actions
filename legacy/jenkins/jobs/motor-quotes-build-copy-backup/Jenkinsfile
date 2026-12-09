@@ -1,0 +1,67 @@
+// Forgotten backup clone of motor-quotes-build (0 runs in 210+ days)
+pipeline {
+    agent { label 'linux-jdk17-maven' }
+
+    environment {
+        SERVICE_NAME = 'motor-quotes-service'
+        ARTIFACTORY_URL = 'https://artifactory.aviva.internal/artifactory/gi-releases-local'
+        CHECKMARX_PROJECT = 'GI-Motor-Quotes'
+        ADO_ORG = 'https://dev.azure.com/aviva-uk-gi'
+        ADO_PROJECT = 'GeneralInsurance'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: 'main',
+                    credentialsId: 'ado-git-pat',
+                    url: 'https://dev.azure.com/aviva-uk-gi/GeneralInsurance/_git/motor-quotes-service'
+            }
+        }
+
+        stage('Build & Unit Test') {
+            steps {
+                sh 'mvn -B clean verify -DskipITs'
+            }
+        }
+
+        stage('Checkmarx SAST') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'cx-motor-legacy', usernameVariable: 'CX_USER', passwordVariable: 'CX_PASS')]) {
+                    sh """
+                        /opt/checkmarx/runCxConsole.sh Scan \
+                          -v -ProjectName "${CHECKMARX_PROJECT}" \
+                          -CxServer https://checkmarx.aviva.internal \
+                          -CxUser "${CX_USER}" -CxPassword "${CX_PASS}" \
+                          -LocationType folder -LocationPath . \
+                          -Preset "Aviva-Default" --force -High 5
+                    """
+                }
+            }
+        }
+
+        stage('Publish to Artifactory') {
+            steps {
+                withCredentials([string(credentialsId: 'artifactory-motor-token', variable: 'ART_TOKEN')]) {
+                    sh """
+                        curl -f -H "X-JFrog-Art-Api: ${ART_TOKEN}" \
+                          -T target/${SERVICE_NAME}-${BUILD_NUMBER}.jar \
+                          "${ARTIFACTORY_URL}/com/aviva/gi/${SERVICE_NAME}/${BUILD_NUMBER}/${SERVICE_NAME}-${BUILD_NUMBER}.jar"
+                    """
+                }
+            }
+        }
+
+        stage('Trigger ADO Release Pipeline') {
+            steps {
+                withCredentials([string(credentialsId: 'ado-pipeline-pat', variable: 'AZURE_DEVOPS_EXT_PAT')]) {
+                    sh """
+                        az pipelines run --org ${ADO_ORG} --project ${ADO_PROJECT} \
+                          --name ado-motor-release \
+                          --variables buildNumber=${BUILD_NUMBER} artifactName=${SERVICE_NAME}-${BUILD_NUMBER}.jar
+                    """
+                }
+            }
+        }
+    }
+}
